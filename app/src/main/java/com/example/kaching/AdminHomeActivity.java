@@ -13,6 +13,7 @@ public class AdminHomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_home);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this); // bottom menu
 
         // EVENT: red "6 items are at or below reorder level" bar

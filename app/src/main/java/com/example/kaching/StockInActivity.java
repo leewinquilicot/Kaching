@@ -32,6 +32,7 @@ public class StockInActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_stock_in);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
 
         txtQty = findViewById(R.id.txtQty);

@@ -60,6 +60,8 @@ public class CheckoutActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_checkout);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
+        NavHelper.setup(this); // bottom menu
 
         cartContainer = findViewById(R.id.cartContainer);
         txtCartCount = findViewById(R.id.txtCartCount);
@@ -73,8 +75,8 @@ public class CheckoutActivity extends AppCompatActivity {
         txtSubtitle.setText(makeTransactionNumber());
 
         // EVENT: Back arrow and X both leave the sale
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnCancelSale).setOnClickListener(v -> finish());
+        findViewById(R.id.btnBack).setOnClickListener(v -> leaveSale());
+        findViewById(R.id.btnCancelSale).setOnClickListener(v -> leaveSale());
 
         // EVENT: camera button (scanner comes later with ZXing)
         findViewById(R.id.btnToggleScanner).setOnClickListener(v ->
@@ -108,6 +110,22 @@ public class CheckoutActivity extends AppCompatActivity {
         });
 
         refreshCart(); // draw the cart the first time
+    }
+
+    /**
+     * Closes the sale screen.
+     * If this screen was opened from the bottom menu, the home screen was already
+     * closed, so we open it again first (otherwise Back would exit the app).
+     */
+    private void leaveSale() {
+        if (isTaskRoot()) {
+            if (Session.isAdmin) {
+                startActivity(new Intent(this, AdminHomeActivity.class));
+            } else {
+                startActivity(new Intent(this, EmployeeHomeActivity.class));
+            }
+        }
+        finish();
     }
 
     /** Redraws every cart row and recomputes subtotal, VAT and total. */

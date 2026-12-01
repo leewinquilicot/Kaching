@@ -29,6 +29,7 @@ public class ProductsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_products);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
 
         productList = findViewById(R.id.productList);

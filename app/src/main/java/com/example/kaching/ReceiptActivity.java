@@ -17,6 +17,7 @@ public class ReceiptActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_receipt);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
 
         // 1. Read everything sent by PaymentActivity
         Intent data = getIntent();

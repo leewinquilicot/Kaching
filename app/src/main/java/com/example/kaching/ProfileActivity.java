@@ -14,6 +14,7 @@ public class ProfileActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_profile);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
 
         // Show the logged-in user's details

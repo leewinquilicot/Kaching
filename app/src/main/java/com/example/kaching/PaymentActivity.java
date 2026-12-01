@@ -46,6 +46,7 @@ public class PaymentActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_payment);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
 
         // 1. Read the values sent by Checkout (default values are only for testing)
         total = getIntent().getDoubleExtra("total", 239.00);

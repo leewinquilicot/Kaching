@@ -18,6 +18,7 @@ public class InventoryActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_inventory);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
 
         View lowStockList = findViewById(R.id.lowStockList);

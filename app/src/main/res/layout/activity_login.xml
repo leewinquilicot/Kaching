@@ -8,182 +8,183 @@
     android:orientation="vertical"
     android:background="@color/bg">
 
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            >
-            <!-- Green header -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:divider="@drawable/divider_space"
-                android:showDividers="middle" android:background="@color/green"
-                android:paddingStart="24dp"
-                android:paddingEnd="24dp"
-                android:paddingTop="56dp"
-                android:paddingBottom="72dp">
-                <TextView
-                    android:layout_width="56dp"
-                    android:layout_height="56dp"
-                    android:background="@drawable/bg_round"
-                    android:backgroundTint="@color/orange"
-                    android:gravity="center"
-                    android:text="K"
-                    android:textColor="@color/ink"
-                    android:textSize="30sp"
-                    android:fontFamily="sans-serif-black" />
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    >
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.AppTitle"
-                        android:text="Welcome back, crew!" android:textSize="28sp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.AppSub"
-                        android:text="Log in to start your shift." android:textSize="15sp"/>
-                </LinearLayout>
-            </LinearLayout>
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="6dp"
-                android:background="@color/orange" />
-            <!-- White login card (pulled up over the header with a negative margin) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:divider="@drawable/divider_space"
-                android:showDividers="middle" android:layout_marginStart="16dp"
-                android:layout_marginEnd="16dp"
-                android:layout_marginTop="-48dp"
-                android:background="@drawable/bg_round_16"
-                android:elevation="4dp"
-                android:padding="20dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.Label"
-                        android:labelFor="@id/inputEmail"
-                        android:text="Email" />
-                    <Space android:layout_width="match_parent" android:layout_height="6dp" />
-                    <EditText
-                        android:id="@+id/inputEmail"
-                        android:layout_width="match_parent"
-                        android:layout_height="50dp"
-                        android:background="@drawable/bg_input"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp"
-                        android:hint="crew@kaching.store"
-                        android:inputType="textEmailAddress"
-                        android:textSize="15sp"
-                        android:textColor="@color/ink"
-                        android:textColorHint="@color/muted"
-                        android:drawableStart="@drawable/ic_mail"
-                        android:drawablePadding="10dp"
-                        android:drawableTint="@color/muted" />
-                </LinearLayout>
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.Label"
-                        android:labelFor="@id/inputPassword"
-                        android:text="Password" />
-                    <Space android:layout_width="match_parent" android:layout_height="6dp" />
-                    <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content">
-                        <EditText
-                            android:id="@+id/inputPassword"
-                            android:layout_width="match_parent"
-                            android:layout_height="50dp"
-                            android:background="@drawable/bg_input"
-                            android:paddingStart="14dp"
-                            android:paddingEnd="14dp"
-                            android:hint="Enter your password"
-                            android:inputType="textPassword"
-                            android:textSize="15sp"
-                            android:textColor="@color/ink"
-                            android:textColorHint="@color/muted"
-                            android:drawableStart="@drawable/ic_lock"
-                            android:drawablePadding="10dp"
-                            android:drawableTint="@color/muted" />
-                        <ImageButton
-                            android:id="@+id/btnShowPassword"
-                            android:layout_width="44dp"
-                            android:layout_height="50dp"
-                            android:layout_gravity="end|center_vertical"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:src="@drawable/ic_eye"
-                            app:tint="@color/muted"
-                            android:contentDescription="Show password" />
-                    </FrameLayout>
-                </LinearLayout>
-                <!-- Error message: hidden until login fails -->
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:id="@+id/boxError"
-                    android:background="@drawable/bg_round"
-                    android:backgroundTint="@color/red_tint"
-                    android:padding="12dp"
-                    android:visibility="gone">
-                    <ImageView
-                        android:layout_width="18dp"
-                        android:layout_height="18dp"
-                        android:src="@drawable/ic_alert"
-                        app:tint="@color/red"
-                        android:importantForAccessibility="no" />
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        style="@style/Text.Body"
-                        android:text="Wrong email or password. Please try again." android:id="@+id/txtError"
-                        android:layout_marginStart="10dp"
-                        android:textColor="@color/red"
-                        android:textSize="13sp"/>
-                </LinearLayout>
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnLogin"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Btn.Primary"
-                    android:text="Log in" />
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/Text.Muted"
-                    android:text="Forgot your password? Ask your store manager." android:gravity="center"
-                    android:textSize="13sp"/>
-            </LinearLayout>
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/Text.Muted"
-                android:text="Your menu depends on your role: Admin or Employee" android:gravity="center"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="24dp"/>
-        </LinearLayout>
-    </ScrollView>
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<!-- Green header -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:id="@+id/appBar"
+    android:background="@color/green"
+    android:paddingStart="24dp"
+    android:paddingEnd="24dp"
+    android:paddingTop="56dp"
+    android:paddingBottom="72dp">
+<TextView
+    android:layout_width="56dp"
+    android:layout_height="56dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/orange"
+    android:gravity="center"
+    android:text="K"
+    android:textColor="@color/ink"
+    android:textSize="30sp"
+    android:fontFamily="sans-serif-black" />
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="Welcome back, crew!" android:textSize="28sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="Log in to start your shift." android:textSize="15sp"/>
+</LinearLayout>
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:background="@color/orange" />
+<!-- White login card (pulled up over the header with a negative margin) -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp"
+    android:layout_marginTop="-48dp"
+    android:background="@drawable/bg_round_16"
+    android:elevation="4dp"
+    android:padding="20dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputEmail"
+    android:text="Email" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<EditText
+    android:id="@+id/inputEmail"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="crew@kaching.store"
+    android:inputType="textEmailAddress"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted"
+    android:drawableStart="@drawable/ic_mail"
+    android:drawablePadding="10dp"
+    android:drawableTint="@color/muted" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputPassword"
+    android:text="Password" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+<EditText
+    android:id="@+id/inputPassword"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="Enter your password"
+    android:inputType="textPassword"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted"
+    android:drawableStart="@drawable/ic_lock"
+    android:drawablePadding="10dp"
+    android:drawableTint="@color/muted" />
+<ImageButton
+    android:id="@+id/btnShowPassword"
+    android:layout_width="44dp"
+    android:layout_height="50dp"
+    android:layout_gravity="end|center_vertical"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_eye"
+    app:tint="@color/muted"
+    android:contentDescription="Show password" />
+</FrameLayout>
+</LinearLayout>
+<!-- Error message: hidden until login fails -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:id="@+id/boxError"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/red_tint"
+    android:padding="12dp"
+    android:visibility="gone">
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_alert"
+    app:tint="@color/red"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="Wrong email or password. Please try again." android:id="@+id/txtError"
+    android:layout_marginStart="10dp"
+    android:textColor="@color/red"
+    android:textSize="13sp"/>
+</LinearLayout>
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnLogin"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/Btn.Primary"
+    android:text="Log in" />
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Forgot your password? Ask your store manager." android:gravity="center"
+    android:textSize="13sp"/>
+</LinearLayout>
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Your menu depends on your role: Admin or Employee" android:gravity="center"
+    android:layout_marginTop="32dp"
+    android:layout_marginBottom="24dp"/>
+</LinearLayout>
+</ScrollView>
 
 </LinearLayout>

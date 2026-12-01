@@ -17,6 +17,7 @@ public class SalesHistoryActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sales_history);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
 
         // Admins see everyone's sales, employees only their own

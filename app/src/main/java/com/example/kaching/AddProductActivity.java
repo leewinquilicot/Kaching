@@ -21,6 +21,7 @@ public class AddProductActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_product);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
 
         EditText inputName = findViewById(R.id.inputName);
         EditText inputBarcode = findViewById(R.id.inputBarcode);

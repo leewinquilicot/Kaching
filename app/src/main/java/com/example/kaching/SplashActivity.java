@@ -14,6 +14,7 @@ public class SplashActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
 
         // EVENT: a timer that fires after 1500 milliseconds
         new Handler(Looper.getMainLooper()).postDelayed(() -> {

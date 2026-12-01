@@ -14,6 +14,7 @@ public class EmployeeHomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_employee_home);
+        UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this); // bottom menu
 
         // Greeting uses the first name of whoever logged in
