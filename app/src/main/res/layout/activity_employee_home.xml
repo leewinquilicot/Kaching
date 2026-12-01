@@ -1,0 +1,536 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Employee home (dashboard) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="20dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="Hi, Maria!" android:id="@+id/txtTitle"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="Employee · Shift started 6:00 AM" android:id="@+id/txtSubtitle"/>
+</LinearLayout>
+<ImageButton
+    android:id="@+id/btnNotifications"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_bell"
+    app:tint="@color/white"
+    android:contentDescription="Notifications" />
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<!-- My sales today -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="bottom"
+     android:background="@drawable/bg_round_16"
+    android:backgroundTint="@color/green_dark"
+    android:padding="16dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="MY SALES TODAY" android:textStyle="bold"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="₱3,482.50" android:id="@+id/txtMySales"
+    android:textSize="30sp"/>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="14" android:id="@+id/txtMyCount"
+    android:layout_gravity="end"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="transactions" />
+</LinearLayout>
+</LinearLayout>
+<!-- Big orange New Sale button -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:id="@+id/btnNewSale"
+    android:background="@drawable/bg_round_16"
+    android:backgroundTint="@color/orange"
+    android:padding="18dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+<FrameLayout
+    android:layout_width="52dp"
+    android:layout_height="52dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="#73FFFFFF">
+<ImageView
+    android:layout_width="28dp"
+    android:layout_height="28dp"
+    android:src="@drawable/ic_scan"
+    app:tint="@color/ink"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="14dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Big"
+    android:text="New sale" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="Scan or search items" android:textSize="13sp"/>
+</LinearLayout>
+<ImageView
+    android:layout_width="24dp"
+    android:layout_height="24dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/ink"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+<!-- 2 x 2 shortcut tiles -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<FrameLayout
+    android:id="@+id/tileStockIn"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:padding="14dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/green_tint">
+<ImageView
+    android:layout_width="22dp"
+    android:layout_height="22dp"
+    android:src="@drawable/ic_truck"
+    app:tint="@color/green"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Stock-in" android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Record a delivery" />
+</LinearLayout>
+</LinearLayout>
+
+</FrameLayout>
+<FrameLayout
+    android:id="@+id/tileLowStock"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:padding="14dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/red_tint">
+<ImageView
+    android:layout_width="22dp"
+    android:layout_height="22dp"
+    android:src="@drawable/ic_alert"
+    app:tint="@color/red"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Low stock" android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Items to reorder" />
+</LinearLayout>
+</LinearLayout>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/red"
+    android:textColor="@color/white"
+    android:text="6" android:layout_gravity="top|end"/>
+</FrameLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<FrameLayout
+    android:id="@+id/tileMySales"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:padding="14dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/orange_tint">
+<ImageView
+    android:layout_width="22dp"
+    android:layout_height="22dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/orange_text"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="My sales" android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Receipts today" />
+</LinearLayout>
+</LinearLayout>
+
+</FrameLayout>
+<FrameLayout
+    android:id="@+id/tilePriceCheck"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:padding="14dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/info_tint">
+<ImageView
+    android:layout_width="22dp"
+    android:layout_height="22dp"
+    android:src="@drawable/ic_search"
+    app:tint="@color/info_text"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Price check" android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Look up an item" />
+</LinearLayout>
+</LinearLayout>
+
+</FrameLayout>
+</LinearLayout>
+<!-- Running low preview -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:background="@drawable/bg_card"
+    android:padding="16dp" >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Heading"
+    android:text="Running low" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:text="See all" android:id="@+id/btnSeeAllLow"
+    android:textColor="@color/green"
+    android:padding="4dp"
+    android:clickable="true"
+    android:focusable="true"/>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/blue_tint"
+    android:gravity="center"
+    android:text="B"
+    android:textColor="@color/blue_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Bottled Water 500ml" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="8 left · reorder at 24" android:textColor="@color/red"
+    android:textStyle="bold"/>
+</LinearLayout>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/orange_tint"
+    android:gravity="center"
+    android:text="S"
+    android:textColor="@color/orange_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Siopao Asado" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="4 left · reorder at 10" android:textColor="@color/red"
+    android:textStyle="bold"/>
+</LinearLayout>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/brown_tint"
+    android:gravity="center"
+    android:text="C"
+    android:textColor="@color/brown_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Chocolate Milk 250ml" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="3 left · reorder at 12" android:textColor="@color/red"
+    android:textStyle="bold"/>
+</LinearLayout>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>

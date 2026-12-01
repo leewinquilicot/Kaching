@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Checkout / cart screen. Cart rows are added from Java using item_cart.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="8dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<ImageButton
+    android:id="@+id/btnBack"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_back"
+    app:tint="@color/white"
+    android:contentDescription="Back" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="New sale" android:id="@+id/txtTitle"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="KC-20261201-0043" android:id="@+id/txtSubtitle"/>
+</LinearLayout>
+<ImageButton
+    android:id="@+id/btnCancelSale"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_close"
+    app:tint="@color/white"
+    android:contentDescription="Cancel sale" />
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Camera / barcode scanner area (placeholder until ZXing is added) ===== -->
+<FrameLayout
+    android:id="@+id/scannerArea"
+    android:layout_width="match_parent"
+    android:layout_height="172dp"
+    android:background="@color/scanner_bg">
+    <FrameLayout
+        android:layout_width="240dp"
+        android:layout_height="110dp"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_scan_frame">
+        <!-- red scan line -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="12dp"
+            android:layout_marginEnd="12dp"
+            android:background="@color/red" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="10dp"
+        android:text="Point the camera at a barcode"
+        android:textColor="#D9DDDA"
+        android:textSize="12sp" />
+    <ImageButton
+    android:id="@+id/btnToggleScanner"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:layout_gravity="top|end"
+    android:layout_margin="8dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_camera"
+    app:tint="@color/white"
+    android:contentDescription="Turn scanner on or off" />
+</FrameLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@color/white"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp">
+<EditText
+    android:id="@+id/inputSearch"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:drawableStart="@drawable/ic_search"
+    android:drawablePadding="10dp"
+    android:drawableTint="@color/muted"
+    android:hint="Search product or type barcode"
+    android:inputType="text"
+    android:textSize="15sp"
+    android:textColorHint="@color/muted"
+    android:textColor="@color/ink" />
+</LinearLayout>
+<!-- ===== Cart list ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1"
+    android:background="@color/white">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+        <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:paddingTop="10dp">
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="CART · 5 ITEMS" android:id="@+id/txtCartCount"
+    android:textStyle="bold"
+    android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:text="Clear all" android:id="@+id/btnClearAll"
+    android:textColor="@color/red"
+    android:padding="6dp"
+    android:clickable="true"
+    android:focusable="true"/>
+</LinearLayout>
+        <!-- Java adds one item_cart.xml row per product into this box -->
+        <LinearLayout
+            android:id="@+id/cartContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>
+<!-- ===== Totals + Charge button ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@color/white"
+    android:elevation="8dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="VATable sales" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="₱213.39" android:id="@+id/txtVatable"/>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="VAT (12%)" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="₱25.61" android:id="@+id/txtVat"/>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:layout_marginTop="4dp"
+    android:layout_marginBottom="8dp">
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Total" android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Big"
+    android:text="₱239.00" android:id="@+id/txtTotal"
+    android:textSize="28sp"/>
+</LinearLayout>
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnCharge"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/Btn.Primary"
+    android:text="Charge ₱239.00"
+    app:icon="@drawable/ic_wallet" />
+</LinearLayout>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>

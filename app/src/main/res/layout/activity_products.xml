@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Product list (Admin). FrameLayout lets the orange + button float on top. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="20dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="Products" android:id="@+id/txtTitle"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="148 items · 6 categories" android:id="@+id/txtSubtitle"/>
+</LinearLayout>
+<ImageButton
+    android:id="@+id/btnCategories"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_grid"
+    app:tint="@color/white"
+    android:contentDescription="Manage categories" />
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<EditText
+    android:id="@+id/inputSearch"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:drawableStart="@drawable/ic_search"
+    android:drawablePadding="10dp"
+    android:drawableTint="@color/muted"
+    android:drawableEnd="@drawable/ic_scan"
+    android:hint="Search name or barcode"
+    android:inputType="text"
+    android:textSize="15sp"
+    android:textColorHint="@color/muted"
+    android:textColor="@color/ink" />
+<HorizontalScrollView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:scrollbars="none">
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<TextView
+    android:id="@+id/cat0"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip_on"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="All"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/white"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/cat1"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Drinks"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/cat2"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Snacks"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/cat3"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Hot Foods"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/cat4"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Frozen"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/cat5"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Household"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/cat6"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Personal Care"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+</LinearLayout>
+</HorizontalScrollView>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:id="@+id/productList"
+    android:background="@drawable/bg_card"
+    android:divider="@drawable/divider_line"
+    android:showDividers="middle">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<TextView
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/brown_tint"
+    android:gravity="center"
+    android:text="I"
+    android:textColor="@color/brown_text"
+    android:textSize="17sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Iced Coffee 350ml" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Drinks · 4801234500456" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱65.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="42 in stock" android:layout_gravity="end"
+    android:textStyle="bold"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<TextView
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/blue_tint"
+    android:gravity="center"
+    android:text="B"
+    android:textColor="@color/blue_text"
+    android:textSize="17sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Bottled Water 500ml" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Drinks · 4801234500789" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱25.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="8 in stock" android:layout_gravity="end"
+    android:textStyle="bold"
+    android:textColor="@color/red"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<TextView
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/orange_tint"
+    android:gravity="center"
+    android:text="S"
+    android:textColor="@color/orange_text"
+    android:textSize="17sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Siopao Asado" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Hot Foods · 4801234500123" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱45.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="4 in stock" android:layout_gravity="end"
+    android:textStyle="bold"
+    android:textColor="@color/red"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<TextView
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/red_tint"
+    android:gravity="center"
+    android:text="H"
+    android:textColor="@color/red"
+    android:textSize="17sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Hotdog Sandwich" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Hot Foods · 4801234501014" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱59.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="18 in stock" android:layout_gravity="end"
+    android:textStyle="bold"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<TextView
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/yellow_tint"
+    android:gravity="center"
+    android:text="P"
+    android:textColor="@color/yellow_text"
+    android:textSize="17sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Potato Chips 60g" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Snacks · 4801234502011" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱38.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="55 in stock" android:layout_gravity="end"
+    android:textStyle="bold"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<TextView
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/purple_tint"
+    android:gravity="center"
+    android:text="I"
+    android:textColor="@color/purple_text"
+    android:textSize="17sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Ice Cream Cup" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Frozen · 4801234503018" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱35.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="26 in stock" android:layout_gravity="end"
+    android:textStyle="bold"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<TextView
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/green_tint"
+    android:gravity="center"
+    android:text="T"
+    android:textColor="@color/green_dark"
+    android:textSize="17sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Toothpaste 50g" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Personal Care · 4801234504015" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱49.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="31 in stock" android:layout_gravity="end"
+    android:textStyle="bold"/>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>
+    <!-- Floating "Add product" button -->
+    <com.google.android.material.floatingactionbutton.FloatingActionButton
+        android:id="@+id/fabAddProduct"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginBottom="96dp"
+        android:src="@drawable/ic_plus"
+        app:tint="@color/ink"
+        app:backgroundTint="@color/orange"
+        android:contentDescription="Add product" />
+</FrameLayout>

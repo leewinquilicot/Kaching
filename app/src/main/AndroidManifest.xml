@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    KaChing AndroidManifest.xml
+    Every screen (Activity) must be listed here or the app crashes when you open it.
+    SplashActivity has the LAUNCHER intent-filter, so it opens first.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Needed later for Supabase (internet) and the barcode scanner (camera) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="KaChing"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.KaChing">
+
+        <!-- First screen when the app opens -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- adjustResize: the screen shrinks when the keyboard opens, so the
+             Log in button stays visible -->
+        <activity android:name=".LoginActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Home screens -->
+        <activity android:name=".EmployeeHomeActivity" android:screenOrientation="portrait" />
+        <activity android:name=".AdminHomeActivity" android:screenOrientation="portrait" />
+
+        <!-- Sale flow -->
+        <activity android:name=".CheckoutActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".PaymentActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ReceiptActivity" android:screenOrientation="portrait" />
+        <activity android:name=".SalesHistoryActivity" android:screenOrientation="portrait" />
+
+        <!-- Stock and products -->
+        <activity android:name=".StockInActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".InventoryActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ProductsActivity" android:screenOrientation="portrait" />
+        <activity android:name=".AddProductActivity" android:screenOrientation="portrait" android:windowSoftInputMode="adjustResize" />
+
+        <!-- Admin tools + profile -->
+        <activity android:name=".ReportsActivity" android:screenOrientation="portrait" />
+        <activity android:name=".UsersActivity" android:screenOrientation="portrait" />
+        <activity android:name=".ProfileActivity" android:screenOrientation="portrait" />
+    </application>
+
+</manifest>

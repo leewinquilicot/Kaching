@@ -1,0 +1,678 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sales reports (Admin) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="20dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="Sales reports" android:id="@+id/txtTitle"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="Nov 23 – Nov 29, 2026" android:id="@+id/txtSubtitle"/>
+</LinearLayout>
+<ImageButton
+    android:id="@+id/btnExport"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_share"
+    app:tint="@color/white"
+    android:contentDescription="Export report" />
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@drawable/bg_segment"
+    android:padding="4dp">
+<TextView
+    android:id="@+id/tab0"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="40dp"
+    android:gravity="center"
+    android:text="Day"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:textColor="@color/muted"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/tab1"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_segment_on"
+    android:gravity="center"
+    android:text="Week"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:textColor="@color/green"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/tab2"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="40dp"
+    android:gravity="center"
+    android:text="Month"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:textColor="@color/muted"
+    android:clickable="true"
+    android:focusable="true" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@drawable/bg_card"
+    android:padding="14dp" >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Total sales" android:textStyle="bold"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Big"
+    android:text="₱312,480.25" android:id="@+id/txtTotalSales"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="▲ 5.2% vs last week" android:textColor="@color/green"
+    android:textStyle="bold"/>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@drawable/bg_card"
+    android:padding="14dp" >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Transactions" android:textStyle="bold"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Big"
+    android:text="2,046" android:id="@+id/txtTxnCount"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Avg ₱152.73" android:textColor="@color/muted"
+    android:textStyle="bold"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:background="@drawable/bg_card"
+    android:padding="16dp" >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Heading"
+    android:text="Daily sales" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Best day: Sat" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="bottom"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="120dp">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="81dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/green" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        style="@style/Text.Muted"
+        android:textSize="11sp"
+        android:text="Mon" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="120dp">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="88dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/green" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        style="@style/Text.Muted"
+        android:textSize="11sp"
+        android:text="Tue" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="120dp">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="73dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/green" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        style="@style/Text.Muted"
+        android:textSize="11sp"
+        android:text="Wed" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="120dp">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="84dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/green" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        style="@style/Text.Muted"
+        android:textSize="11sp"
+        android:text="Thu" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="120dp">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="105dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/green" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        style="@style/Text.Muted"
+        android:textSize="11sp"
+        android:text="Fri" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="120dp">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="120dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/orange" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        style="@style/Text.Muted"
+        android:textSize="11sp"
+        android:text="Sat" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:gravity="center_horizontal">
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="120dp">
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="99dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_round"
+            android:backgroundTint="@color/green" />
+    </FrameLayout>
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        style="@style/Text.Muted"
+        android:textSize="11sp"
+        android:text="Sun" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:background="@drawable/bg_card"
+    android:padding="16dp" >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Heading"
+    android:text="Sales by category" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Drinks" android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="34%" android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="8dp"
+    android:layout_marginTop="4dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="34"
+    android:progress="34"
+    android:progressTint="@color/green"
+    android:progressBackgroundTint="@color/bg" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Hot Foods" android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="27%" android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="8dp"
+    android:layout_marginTop="4dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="34"
+    android:progress="27"
+    android:progressTint="@color/green"
+    android:progressBackgroundTint="@color/bg" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Snacks" android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="18%" android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="8dp"
+    android:layout_marginTop="4dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="34"
+    android:progress="18"
+    android:progressTint="@color/green"
+    android:progressBackgroundTint="@color/bg" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Frozen" android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="9%" android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="8dp"
+    android:layout_marginTop="4dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="34"
+    android:progress="9"
+    android:progressTint="@color/green"
+    android:progressBackgroundTint="@color/bg" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Household" android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="7%" android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="8dp"
+    android:layout_marginTop="4dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="34"
+    android:progress="7"
+    android:progressTint="@color/green"
+    android:progressBackgroundTint="@color/bg" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Personal Care" android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="5%" android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="8dp"
+    android:layout_marginTop="4dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="34"
+    android:progress="5"
+    android:progressTint="@color/green"
+    android:progressBackgroundTint="@color/bg" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:background="@drawable/bg_card"
+    android:padding="16dp" >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Heading"
+    android:text="Sales per employee" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/orange_tint"
+    android:textColor="@color/orange_text"
+    android:text="Additional" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Maria S." />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱92,410.50" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Paolo R." />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱88,035.75" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Jenny L." />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱76,902.00" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>

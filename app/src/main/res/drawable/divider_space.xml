@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Invisible 14dp spacer. Used with android:showDividers="middle"
+     so every child of a LinearLayout gets the same gap. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size android:width="12dp" android:height="14dp" />
+    <solid android:color="#00000000" />
+</shape>

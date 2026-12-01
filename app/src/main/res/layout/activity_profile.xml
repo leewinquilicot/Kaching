@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Profile / settings screen -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="20dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="Profile" android:id="@+id/txtTitle"/>
+</LinearLayout>
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:background="@drawable/bg_card"
+    android:padding="16dp" >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:id="@+id/txtInitials"
+    android:layout_width="64dp"
+    android:layout_height="64dp"
+    android:background="@drawable/bg_circle"
+    android:backgroundTint="@color/green"
+    android:gravity="center"
+    android:text="MS"
+    android:textSize="24sp"
+    android:fontFamily="sans-serif-black"
+    android:textColor="@color/white" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="14dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Big"
+    android:text="Maria Santos" android:id="@+id/txtName"
+    android:textSize="20sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="maria@kaching.store" android:id="@+id/txtEmail"
+    android:textSize="13sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/green_tint"
+    android:textColor="@color/green_dark"
+    android:text="Employee" android:id="@+id/txtRole"
+    android:layout_marginTop="6dp"/>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@drawable/bg_card"
+    android:divider="@drawable/divider_line"
+    android:showDividers="middle">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:id="@+id/rowPassword"
+    android:padding="16dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_lock"
+    app:tint="@color/ink"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="Change password" android:layout_marginStart="12dp"
+    android:textSize="15sp"
+    android:textColor="@color/ink"/>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:id="@+id/rowMyTransactions"
+    android:padding="16dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/ink"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="My transactions" android:layout_marginStart="12dp"
+    android:textSize="15sp"
+    android:textColor="@color/ink"/>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:id="@+id/rowStoreInfo"
+    android:padding="16dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_store"
+    app:tint="@color/ink"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="Store info" android:layout_marginStart="12dp"
+    android:textSize="15sp"
+    android:textColor="@color/ink"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="[BRANCH NAME]" android:textSize="13sp"
+    android:layout_marginEnd="6dp"/>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:id="@+id/rowDiscountRate"
+    android:padding="16dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_percent"
+    app:tint="@color/ink"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="SC / PWD discount rate" android:layout_marginStart="12dp"
+    android:textSize="15sp"
+    android:textColor="@color/ink"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="20%" android:textSize="13sp"
+    android:layout_marginEnd="6dp"/>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@drawable/bg_card"
+    android:divider="@drawable/divider_line"
+    android:showDividers="middle">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:id="@+id/rowLogout"
+    android:padding="16dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_logout"
+    app:tint="@color/red"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="Log out" android:layout_marginStart="12dp"
+    android:textSize="15sp"
+    android:textColor="@color/red"/>
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_chev"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+</LinearLayout>
+</LinearLayout>
+<TextView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="KaChing v1.0 · Android 8.0+" android:gravity="center"/>
+</LinearLayout>
+</ScrollView>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>

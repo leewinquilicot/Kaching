@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ONE row in the cart. CheckoutActivity.java inflates this for every product. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+
+    <!-- Letter tile (stands in for a product photo) -->
+    <TextView
+        android:id="@+id/txtLetter"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/bg_round"
+        android:backgroundTint="@color/orange_tint"
+        android:gravity="center"
+        android:text="S"
+        android:textColor="@color/orange_text"
+        android:textSize="18sp"
+        android:fontFamily="sans-serif-black" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="12dp"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/txtName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Bold"
+                    android:text="Siopao Asado" />
+                <TextView
+                    android:id="@+id/txtUnitPrice"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Muted"
+                    android:text="₱45.00 each" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/txtLineTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.Bold"
+                android:textSize="15sp"
+                android:text="₱90.00" />
+        </LinearLayout>
+
+        <!-- Quantity stepper + remove -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <ImageButton
+                android:id="@+id/btnMinus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_input"
+                android:src="@drawable/ic_minus"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                app:tint="@color/ink"
+                android:contentDescription="Decrease quantity" />
+            <TextView
+                android:id="@+id/txtQty"
+                android:layout_width="36dp"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                style="@style/Text.Bold"
+                android:textSize="15sp"
+                android:text="2" />
+            <ImageButton
+                android:id="@+id/btnPlus"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_input"
+                android:src="@drawable/ic_plus"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                app:tint="@color/ink"
+                android:contentDescription="Increase quantity" />
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+            <ImageButton
+                android:id="@+id/btnRemove"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@drawable/ic_trash"
+                app:tint="@color/red"
+                android:contentDescription="Remove item" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

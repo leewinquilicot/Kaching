@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Inventory: low-stock list and stock movement history -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="20dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="Inventory" android:id="@+id/txtTitle"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="Low stock and movement history" android:id="@+id/txtSubtitle"/>
+</LinearLayout>
+<ImageButton
+    android:id="@+id/btnFilter"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_filter"
+    app:tint="@color/white"
+    android:contentDescription="Filter" />
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@drawable/bg_segment"
+    android:padding="4dp">
+<TextView
+    android:id="@+id/tab0"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_segment_on"
+    android:gravity="center"
+    android:text="Low stock (6)"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:textColor="@color/green"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/tab1"
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="40dp"
+    android:gravity="center"
+    android:text="History"
+    android:textSize="14sp"
+    android:textStyle="bold"
+    android:textColor="@color/muted"
+    android:clickable="true"
+    android:focusable="true" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:id="@+id/lowStockList"
+    android:background="@drawable/bg_card"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:divider="@drawable/divider_line"
+    android:showDividers="middle">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/brown_tint"
+    android:gravity="center"
+    android:text="C"
+    android:textColor="@color/brown_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Chocolate Milk 250ml" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="3 left" android:textColor="@color/red"
+    android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginTop="8dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="100"
+    android:progress="25"
+    android:progressTint="@color/red"
+    android:progressBackgroundTint="@color/red_tint" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Reorder at 12" android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/orange_tint"
+    android:gravity="center"
+    android:text="S"
+    android:textColor="@color/orange_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Siopao Asado" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="4 left" android:textColor="@color/red"
+    android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginTop="8dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="100"
+    android:progress="40"
+    android:progressTint="@color/red"
+    android:progressBackgroundTint="@color/red_tint" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Reorder at 10" android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/yellow_tint"
+    android:gravity="center"
+    android:text="N"
+    android:textColor="@color/yellow_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Instant Noodle Cup" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="5 left" android:textColor="@color/red"
+    android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginTop="8dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="100"
+    android:progress="25"
+    android:progressTint="@color/red"
+    android:progressBackgroundTint="@color/red_tint" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Reorder at 20" android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/blue_tint"
+    android:gravity="center"
+    android:text="B"
+    android:textColor="@color/blue_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Bottled Water 500ml" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="8 left" android:textColor="@color/red"
+    android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginTop="8dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="100"
+    android:progress="33"
+    android:progressTint="@color/red"
+    android:progressBackgroundTint="@color/red_tint" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Reorder at 24" android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/purple_tint"
+    android:gravity="center"
+    android:text="A"
+    android:textColor="@color/purple_text"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="AA Batteries 2pc" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="2 left" android:textColor="@color/red"
+    android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginTop="8dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="100"
+    android:progress="33"
+    android:progressTint="@color/red"
+    android:progressBackgroundTint="@color/red_tint" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Reorder at 6" android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+<TextView
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/green_tint"
+    android:gravity="center"
+    android:text="T"
+    android:textColor="@color/green_dark"
+    android:textSize="16sp"
+    android:fontFamily="sans-serif-black"
+    android:importantForAccessibility="no" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Tissue Pack" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="6 left" android:textColor="@color/red"
+    android:textSize="13sp"/>
+</LinearLayout>
+<ProgressBar
+    android:layout_width="match_parent"
+    android:layout_height="6dp"
+    android:layout_marginTop="8dp"
+    style="?android:attr/progressBarStyleHorizontal"
+    android:max="100"
+    android:progress="40"
+    android:progressTint="@color/red"
+    android:progressBackgroundTint="@color/red_tint" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Reorder at 15" android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:id="@+id/historyCard"
+    android:background="@drawable/bg_card"
+    android:padding="16dp" >
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Heading"
+    android:text="Recent movements" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="52dp"
+    android:layout_height="32dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/green_tint"
+    android:gravity="center"
+    android:text="+48"
+    android:textStyle="bold"
+    android:textColor="@color/green_dark" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Bottled Water 500ml" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Stock-in · Maria S. · 2:05 PM" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="52dp"
+    android:layout_height="32dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/red_tint"
+    android:gravity="center"
+    android:text="−2"
+    android:textStyle="bold"
+    android:textColor="@color/red" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Siopao Asado" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Damaged · Paolo R. · 11:40 AM" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="52dp"
+    android:layout_height="32dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/red_tint"
+    android:gravity="center"
+    android:text="−1"
+    android:textStyle="bold"
+    android:textColor="@color/red" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Strawberry Yogurt" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Expired · Paolo R. · 9:15 AM" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>

@@ -1,0 +1,570 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sales history (Employee sees own transactions only) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="20dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="My transactions" android:id="@+id/txtTitle"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="Showing your sales only" android:id="@+id/txtSubtitle"/>
+</LinearLayout>
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<EditText
+    android:id="@+id/inputSearch"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:drawableStart="@drawable/ic_search"
+    android:drawablePadding="10dp"
+    android:drawableTint="@color/muted"
+    android:hint="Search transaction no."
+    android:inputType="text"
+    android:textSize="15sp"
+    android:textColorHint="@color/muted"
+    android:textColor="@color/ink" />
+<HorizontalScrollView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:scrollbars="none">
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<TextView
+    android:id="@+id/chip0"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip_on"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Today"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/white"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/chip1"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Yesterday"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/chip2"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="This week"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/chip3"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Pick date"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+</LinearLayout>
+</HorizontalScrollView>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@drawable/bg_card"
+    android:padding="14dp" >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Total today" android:textStyle="bold"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Big"
+    android:text="₱3,482.50" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="14 sales" android:textColor="@color/muted"
+    android:textStyle="bold"/>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@drawable/bg_card"
+    android:padding="14dp" >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Voided" android:textStyle="bold"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Big"
+    android:text="1" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="₱50.00" android:textColor="@color/red"
+    android:textStyle="bold"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:id="@+id/txnList"
+    android:background="@drawable/bg_card"
+    android:divider="@drawable/divider_line"
+    android:showDividers="middle">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/bg">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="KC-20261201-0043" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="2:31 PM · 5 items · Cash" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱239.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/green_tint"
+    android:textColor="@color/green_dark"
+    android:text="Completed" android:layout_gravity="end"
+    android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/bg">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="KC-20261201-0041" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="2:12 PM · 2 items · E-wallet" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱118.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/green_tint"
+    android:textColor="@color/green_dark"
+    android:text="Completed" android:layout_gravity="end"
+    android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/bg">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="KC-20261201-0038" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="1:47 PM · 3 items · SC/PWD" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱142.86" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/orange_tint"
+    android:textColor="@color/orange_text"
+    android:text="Discounted" android:layout_gravity="end"
+    android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/bg">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="KC-20261201-0035" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="1:20 PM · 1 item · Cash" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱50.00" android:layout_gravity="end"
+    android:textSize="15sp"
+    android:textColor="@color/muted"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/red_tint"
+    android:textColor="@color/red"
+    android:text="Voided" android:layout_gravity="end"
+    android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/bg">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="KC-20261201-0031" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="12:58 PM · 7 items · Card" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱486.25" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/green_tint"
+    android:textColor="@color/green_dark"
+    android:text="Completed" android:layout_gravity="end"
+    android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true">
+<FrameLayout
+    android:layout_width="40dp"
+    android:layout_height="40dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/bg">
+<ImageView
+    android:layout_width="20dp"
+    android:layout_height="20dp"
+    android:src="@drawable/ic_receipt"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" android:layout_gravity="center"/>
+</FrameLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="KC-20261201-0027" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="12:31 PM · 4 items · Cash" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="₱203.00" android:layout_gravity="end"
+    android:textSize="15sp"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/green_tint"
+    android:textColor="@color/green_dark"
+    android:text="Completed" android:layout_gravity="end"
+    android:layout_marginTop="4dp"/>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>

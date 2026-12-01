@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- KaChing colors: convenience-store green, orange and red -->
+<resources>
+    <!-- Main brand colors -->
+    <color name="green">#0A7A48</color>
+    <color name="green_dark">#075C36</color>
+    <color name="green_tint">#E5F3EB</color>
+    <color name="green_light_text">#CFEBDD</color>
+    <color name="orange">#F58220</color>
+    <color name="orange_tint">#FFF0E1</color>
+    <color name="orange_text">#A54B00</color>
+    <color name="red">#C8302A</color>
+    <color name="red_tint">#FCEBEA</color>
+
+    <!-- Neutrals -->
+    <color name="ink">#1C1F1D</color>
+    <color name="muted">#5B635E</color>
+    <color name="line">#E2E5E1</color>
+    <color name="bg">#F4F5F2</color>
+    <color name="segment">#E7EAE6</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="scanner_bg">#161A18</color>
+
+    <!-- Product tile colors (background / letter) -->
+    <color name="blue_tint">#E3F0FA</color>
+    <color name="blue_text">#1D5F8C</color>
+    <color name="brown_tint">#F3EAE2</color>
+    <color name="brown_text">#6B4226</color>
+    <color name="yellow_tint">#FBF3D9</color>
+    <color name="yellow_text">#7A5A00</color>
+    <color name="purple_tint">#ECEAF6</color>
+    <color name="purple_text">#4B3F8F</color>
+    <color name="info_tint">#E8EEF6</color>
+    <color name="info_text">#24496E</color>
+</resources>

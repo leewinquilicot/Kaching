@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- User accounts (Admin): change roles, turn accounts on/off -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="20dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="User accounts" android:id="@+id/txtTitle"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppSub"
+    android:text="5 accounts · 1 deactivated" android:id="@+id/txtSubtitle"/>
+</LinearLayout>
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="top"
+     android:background="@drawable/bg_round"
+    android:backgroundTint="@color/info_tint"
+    android:padding="12dp">
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_alert"
+    app:tint="@color/info_text"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="New accounts are created in the Supabase dashboard. Here you can change roles and turn accounts on or off." android:layout_marginStart="10dp"
+    android:textColor="@color/info_text"
+    android:textSize="13sp"/>
+</LinearLayout>
+<HorizontalScrollView
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:scrollbars="none">
+<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<TextView
+    android:id="@+id/chip0"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip_on"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="All"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/white"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/chip1"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Admins"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/chip2"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Employees"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+<TextView
+    android:id="@+id/chip3"
+    android:layout_width="wrap_content"
+    android:layout_height="38dp"
+    android:background="@drawable/bg_chip"
+    android:gravity="center"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:text="Deactivated"
+    android:textSize="13sp"
+    android:textStyle="bold"
+    android:textColor="@color/ink"
+    android:clickable="true"
+    android:focusable="true" />
+</LinearLayout>
+</HorizontalScrollView>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:background="@drawable/bg_card"
+    android:divider="@drawable/divider_line"
+    android:showDividers="middle">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp">
+<TextView
+    android:layout_width="42dp"
+    android:layout_height="42dp"
+    android:background="@drawable/bg_circle"
+    android:backgroundTint="@color/green_tint"
+    android:gravity="center"
+    android:text="MS"
+    android:textStyle="bold"
+    android:textColor="@color/green_dark" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Maria Santos" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/bg"
+    android:textColor="@color/muted"
+    android:text="Employee" android:layout_marginStart="6dp"/>
+</LinearLayout>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="maria@kaching.store" />
+</LinearLayout>
+<com.google.android.material.materialswitch.MaterialSwitch
+    android:id="@+id/switchUser1"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:contentDescription="Account active: Maria Santos" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp">
+<TextView
+    android:layout_width="42dp"
+    android:layout_height="42dp"
+    android:background="@drawable/bg_circle"
+    android:backgroundTint="@color/green_tint"
+    android:gravity="center"
+    android:text="PR"
+    android:textStyle="bold"
+    android:textColor="@color/green_dark" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Paolo Reyes" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/bg"
+    android:textColor="@color/muted"
+    android:text="Employee" android:layout_marginStart="6dp"/>
+</LinearLayout>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="paolo@kaching.store" />
+</LinearLayout>
+<com.google.android.material.materialswitch.MaterialSwitch
+    android:id="@+id/switchUser2"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:contentDescription="Account active: Paolo Reyes" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp">
+<TextView
+    android:layout_width="42dp"
+    android:layout_height="42dp"
+    android:background="@drawable/bg_circle"
+    android:backgroundTint="@color/green_tint"
+    android:gravity="center"
+    android:text="JL"
+    android:textStyle="bold"
+    android:textColor="@color/green_dark" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Jenny Lim" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/bg"
+    android:textColor="@color/muted"
+    android:text="Employee" android:layout_marginStart="6dp"/>
+</LinearLayout>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="jenny@kaching.store" />
+</LinearLayout>
+<com.google.android.material.materialswitch.MaterialSwitch
+    android:id="@+id/switchUser3"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:contentDescription="Account active: Jenny Lim" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp">
+<TextView
+    android:layout_width="42dp"
+    android:layout_height="42dp"
+    android:background="@drawable/bg_circle"
+    android:backgroundTint="@color/orange_tint"
+    android:gravity="center"
+    android:text="CD"
+    android:textStyle="bold"
+    android:textColor="@color/orange_text" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Carlo Dela Cruz" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/orange_tint"
+    android:textColor="@color/orange_text"
+    android:text="Admin" android:layout_marginStart="6dp"/>
+</LinearLayout>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="carlo@kaching.store" />
+</LinearLayout>
+<com.google.android.material.materialswitch.MaterialSwitch
+    android:id="@+id/switchUser4"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="true"
+    android:contentDescription="Account active: Carlo Dela Cruz" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:padding="14dp"
+    android:alpha="0.6">
+<TextView
+    android:layout_width="42dp"
+    android:layout_height="42dp"
+    android:background="@drawable/bg_circle"
+    android:backgroundTint="@color/green_tint"
+    android:gravity="center"
+    android:text="BT"
+    android:textStyle="bold"
+    android:textColor="@color/green_dark" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:layout_marginStart="12dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Ben Torres" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Badge"
+    android:backgroundTint="@color/bg"
+    android:textColor="@color/muted"
+    android:text="Employee" android:layout_marginStart="6dp"/>
+</LinearLayout>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="ben@kaching.store · Deactivated" />
+</LinearLayout>
+<com.google.android.material.materialswitch.MaterialSwitch
+    android:id="@+id/switchUser5"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:checked="false"
+    android:contentDescription="Account active: Ben Torres" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+<!-- ===== Bottom menu =====
+     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
+     depending on who logged in. -->
+<FrameLayout
+    android:id="@+id/navContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content" />
+
+</LinearLayout>

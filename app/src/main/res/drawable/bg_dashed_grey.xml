@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dashed grey box (Add product photo) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/white" />
+    <corners android:radius="14dp" />
+    <stroke android:width="2dp" android:color="#B9C0BB" android:dashWidth="6dp" android:dashGap="4dp" />
+</shape>

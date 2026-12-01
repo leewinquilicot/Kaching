@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add / edit product (Admin) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg">
+
+<!-- ===== App bar (green) + orange stripe ===== -->
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+     android:background="@color/green"
+    android:paddingStart="8dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="14dp"
+    android:paddingBottom="12dp"
+    android:minHeight="64dp">
+<ImageButton
+    android:id="@+id/btnBack"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_back"
+    app:tint="@color/white"
+    android:contentDescription="Back" />
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.AppTitle"
+    android:text="Add product" android:id="@+id/txtTitle"/>
+</LinearLayout>
+<ImageButton
+    android:id="@+id/btnDelete"
+    android:layout_width="44dp"
+    android:layout_height="44dp"
+    android:background="?attr/selectableItemBackgroundBorderless"
+    android:src="@drawable/ic_trash"
+    app:tint="@color/white"
+    android:contentDescription="Delete product" />
+</LinearLayout>
+<View
+    android:layout_width="match_parent"
+    android:layout_height="5dp"
+    android:background="@color/orange" />
+<!-- ===== Scrolling content ===== -->
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="1">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" android:padding="16dp">
+<LinearLayout
+    android:layout_width="match_parent"
+    android:orientation="vertical"
+     android:id="@+id/btnAddPhoto"
+    android:layout_height="120dp"
+    android:gravity="center"
+    android:background="@drawable/bg_dashed_grey"
+    android:clickable="true"
+    android:focusable="true">
+<ImageView
+    android:layout_width="28dp"
+    android:layout_height="28dp"
+    android:src="@drawable/ic_camera"
+    app:tint="@color/muted"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Bold"
+    android:text="Add product photo" android:textColor="@color/muted"/>
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Muted"
+    android:text="Optional" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputName"
+    android:text="Product name" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<EditText
+    android:id="@+id/inputName"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="e.g. Iced Coffee 350ml"
+    android:text="Iced Coffee 350ml"
+    android:inputType="text"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputBarcode"
+    android:text="Barcode" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+<EditText
+    android:id="@+id/inputBarcode"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="Scan or type barcode"
+    android:text="4801234500456"
+    android:inputType="number"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted" />
+<ImageButton
+    android:id="@+id/btnScanBarcode"
+    android:layout_width="36dp"
+    android:layout_height="36dp"
+    android:layout_gravity="end|center_vertical"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/bg_round"
+    android:backgroundTint="@color/green_tint"
+    android:src="@drawable/ic_scan"
+    android:padding="8dp"
+    android:scaleType="fitCenter"
+    app:tint="@color/green"
+    android:contentDescription="Scan barcode" />
+</FrameLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     >
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:text="Category" />
+<Spinner
+    android:id="@+id/spinnerCategory"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="6dp" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputPrice"
+    android:text="Selling price (₱)" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<EditText
+    android:id="@+id/inputPrice"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="0.00"
+    android:text="65.00"
+    android:inputType="numberDecimal"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputCost"
+    android:text="Cost price (₱)" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+<EditText
+    android:id="@+id/inputCost"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="0.00"
+    android:text="48.50"
+    android:inputType="numberDecimal"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted" />
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:layout_gravity="end|center_vertical"
+    android:layout_marginEnd="14dp"
+    android:src="@drawable/ic_lock"
+    app:tint="@color/orange_text"
+    android:contentDescription="Admin only" />
+</FrameLayout>
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:divider="@drawable/divider_space"
+    android:showDividers="middle" >
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputStock"
+    android:text="Stock quantity" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<EditText
+    android:id="@+id/inputStock"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="0"
+    android:text="42"
+    android:inputType="number"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted" />
+</LinearLayout>
+<LinearLayout
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    style="@style/Text.Label"
+    android:labelFor="@id/inputReorder"
+    android:text="Reorder level" />
+<Space android:layout_width="match_parent" android:layout_height="6dp" />
+<EditText
+    android:id="@+id/inputReorder"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:background="@drawable/bg_input"
+    android:paddingStart="14dp"
+    android:paddingEnd="14dp"
+    android:hint="0"
+    android:text="12"
+    android:inputType="number"
+    android:textSize="15sp"
+    android:textColor="@color/ink"
+    android:textColorHint="@color/muted" />
+</LinearLayout>
+</LinearLayout>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="top"
+     android:background="@drawable/bg_round"
+    android:backgroundTint="@color/orange_tint"
+    android:padding="12dp">
+<ImageView
+    android:layout_width="18dp"
+    android:layout_height="18dp"
+    android:src="@drawable/ic_lock"
+    app:tint="@color/orange_text"
+    android:importantForAccessibility="no" />
+<TextView
+    android:layout_width="0dp"
+    android:layout_weight="1"
+    android:layout_height="wrap_content"
+    style="@style/Text.Body"
+    android:text="Cost price is only visible to Admins. Prices are VAT-inclusive." android:layout_marginStart="10dp"
+    android:textColor="@color/orange_text"
+    android:textSize="13sp"/>
+</LinearLayout>
+</LinearLayout>
+</ScrollView>
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+     android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="12dp"
+    android:paddingBottom="20dp">
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnSave"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/Btn.Primary"
+    android:text="Save product"
+    app:icon="@drawable/ic_check" />
+</LinearLayout>
+
+</LinearLayout>
