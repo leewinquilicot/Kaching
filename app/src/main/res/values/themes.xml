@@ -75,6 +75,11 @@
         <item name="android:textColor">@color/ink</item>
         <item name="iconTint">@color/ink</item>
     </style>
+    <style name="Btn.Danger" parent="Btn.Primary">
+        <item name="backgroundTint">@color/red</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="iconTint">@color/white</item>
+    </style>
     <style name="Btn.Outline" parent="Widget.Material3.Button.OutlinedButton">
         <item name="strokeColor">@color/green</item>
         <item name="strokeWidth">2dp</item>

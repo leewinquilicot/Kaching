@@ -86,4 +86,19 @@ public class UiHelper {
             return insets;
         });
     }
+
+    /**
+     * Shows or hides the offline banner and disables/enables the primary action button.
+     */
+    public static void setOfflineBannerVisible(Activity activity, boolean isOffline, int primaryButtonId) {
+        View banner = activity.findViewById(R.id.offlineBanner);
+        if (banner != null) {
+            banner.setVisibility(isOffline ? View.VISIBLE : View.GONE);
+        }
+        View primaryBtn = activity.findViewById(primaryButtonId);
+        if (primaryBtn != null) {
+            primaryBtn.setEnabled(!isOffline);
+            primaryBtn.setAlpha(isOffline ? 0.5f : 1.0f);
+        }
+    }
 }

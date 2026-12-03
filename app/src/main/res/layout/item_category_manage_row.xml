@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <TextView
+        android:id="@+id/txtCategoryInitial"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_round"
+        android:backgroundTint="@color/green_tint"
+        android:gravity="center"
+        android:textColor="@color/green_dark"
+        android:textSize="15sp"
+        android:fontFamily="sans-serif-black"
+        tools:text="D" />
+
+    <TextView
+        android:id="@+id/txtCategoryName"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        style="@style/Text.Bold"
+        android:textSize="15sp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="8dp"
+        tools:text="Drinks" />
+
+    <ImageButton
+        android:id="@+id/btnEditCategory"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_edit"
+        app:tint="@color/muted"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Rename category" />
+
+    <ImageButton
+        android:id="@+id/btnDeleteCategory"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:layout_marginStart="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/ic_trash"
+        app:tint="@color/red"
+        android:padding="8dp"
+        android:scaleType="fitCenter"
+        android:contentDescription="Delete category" />
+</LinearLayout>

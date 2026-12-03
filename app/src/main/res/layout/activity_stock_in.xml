@@ -8,374 +8,435 @@
     android:orientation="vertical"
     android:background="@color/bg">
 
-<!-- ===== App bar (green) + orange stripe ===== -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-     android:id="@+id/appBar"
-    android:background="@color/green"
-    android:paddingStart="20dp"
-    android:paddingEnd="12dp"
-    android:paddingTop="14dp"
-    android:paddingBottom="12dp"
-    android:minHeight="64dp">
-<LinearLayout
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-     >
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.AppTitle"
-    android:text="Stock" android:id="@+id/txtTitle"/>
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.AppSub"
-    android:text="Record deliveries and adjustments" android:id="@+id/txtSubtitle"/>
-</LinearLayout>
-</LinearLayout>
-<View
-    android:layout_width="match_parent"
-    android:layout_height="5dp"
-    android:background="@color/orange" />
-<!-- ===== Scrolling content ===== -->
-<ScrollView
-    android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="1">
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:divider="@drawable/divider_space"
-    android:showDividers="middle" android:padding="16dp">
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-     android:background="@drawable/bg_segment"
-    android:padding="4dp">
-<TextView
-    android:id="@+id/tab0"
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="40dp"
-    android:background="@drawable/bg_segment_on"
-    android:gravity="center"
-    android:text="Stock-in"
-    android:textSize="14sp"
-    android:textStyle="bold"
-    android:textColor="@color/green"
-    android:clickable="true"
-    android:focusable="true" />
-<TextView
-    android:id="@+id/tab1"
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="40dp"
-    android:gravity="center"
-    android:text="Adjustment"
-    android:textSize="14sp"
-    android:textStyle="bold"
-    android:textColor="@color/muted"
-    android:clickable="true"
-    android:focusable="true" />
-</LinearLayout>
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center"
-     android:id="@+id/btnScanItem"
-    android:minHeight="56dp"
-    android:background="@drawable/bg_dashed_green"
-    android:clickable="true"
-    android:focusable="true">
-<ImageView
-    android:layout_width="22dp"
-    android:layout_height="22dp"
-    android:src="@drawable/ic_scan"
-    app:tint="@color/green_dark"
-    android:importantForAccessibility="no" />
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Heading"
-    android:text="Scan delivered item" android:layout_marginStart="10dp"
-    android:textColor="@color/green_dark"/>
-</LinearLayout>
-<!-- Product that was scanned -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:divider="@drawable/divider_space"
-    android:showDividers="middle" android:background="@drawable/bg_card"
-    android:padding="16dp" >
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-     >
-<TextView
-    android:layout_width="52dp"
-    android:layout_height="52dp"
-    android:background="@drawable/bg_round"
-    android:backgroundTint="@color/blue_tint"
-    android:gravity="center"
-    android:text="B"
-    android:textColor="@color/blue_text"
-    android:textSize="20sp"
-    android:fontFamily="sans-serif-black"
-    android:importantForAccessibility="no" />
-<LinearLayout
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-     android:layout_marginStart="12dp">
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Heading"
-    android:text="Bottled Water 500ml" android:id="@+id/txtProductName"/>
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Muted"
-    android:text="4801234500789 · Drinks" android:id="@+id/txtProductInfo"/>
-</LinearLayout>
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Badge"
-    android:backgroundTint="@color/red_tint"
-    android:textColor="@color/red"
-    android:text="Low" />
-</LinearLayout>
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:divider="@drawable/divider_space"
-    android:showDividers="middle" >
-<LinearLayout
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-     android:background="@drawable/bg_round"
-    android:backgroundTint="@color/bg"
-    android:padding="12dp">
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Muted"
-    android:text="Current stock" />
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Big"
-    android:text="8" android:id="@+id/txtCurrentStock"
-    android:textSize="20sp"
-    android:textColor="@color/red"/>
-</LinearLayout>
-<LinearLayout
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-     android:background="@drawable/bg_round"
-    android:backgroundTint="@color/bg"
-    android:padding="12dp">
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Muted"
-    android:text="Reorder level" />
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Big"
-    android:text="24" android:id="@+id/txtReorderLevel"
-    android:textSize="20sp"
-    android:textColor="@color/ink"/>
-</LinearLayout>
-</LinearLayout>
-</LinearLayout>
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-     >
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Label"
-    android:text="Quantity received" android:id="@+id/txtQtyLabel"/>
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:divider="@drawable/divider_space"
-    android:showDividers="middle" >
-<ImageButton
-    android:id="@+id/btnQtyMinus"
-    android:layout_width="52dp"
-    android:layout_height="52dp"
-    android:background="@drawable/bg_input"
-    android:src="@drawable/ic_minus"
-    app:tint="@color/ink"
-    android:contentDescription="Decrease quantity" />
-<TextView
-    android:id="@+id/txtQty"
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="52dp"
-    android:background="@drawable/bg_input_active"
-    android:gravity="center"
-    android:text="48"
-    android:textSize="24sp"
-    android:fontFamily="sans-serif-black"
-    android:textColor="@color/ink" />
-<ImageButton
-    android:id="@+id/btnQtyPlus"
-    android:layout_width="52dp"
-    android:layout_height="52dp"
-    android:background="@drawable/bg_round"
-    android:backgroundTint="@color/green"
-    android:src="@drawable/ic_plus"
-    app:tint="@color/white"
-    android:contentDescription="Increase quantity" />
-</LinearLayout>
-</LinearLayout>
-<!-- Reason: only shown on the Adjustment tab -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:id="@+id/reasonRow"
-    android:visibility="gone"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-    android:divider="@drawable/divider_space"
-    android:showDividers="middle" >
-<TextView
-    android:id="@+id/reason0"
-    android:layout_width="wrap_content"
-    android:layout_height="38dp"
-    android:background="@drawable/bg_chip_on"
-    android:gravity="center"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
-    android:text="Damaged"
-    android:textSize="13sp"
-    android:textStyle="bold"
-    android:textColor="@color/white"
-    android:clickable="true"
-    android:focusable="true" />
-<TextView
-    android:id="@+id/reason1"
-    android:layout_width="wrap_content"
-    android:layout_height="38dp"
-    android:background="@drawable/bg_chip"
-    android:gravity="center"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
-    android:text="Expired"
-    android:textSize="13sp"
-    android:textStyle="bold"
-    android:textColor="@color/ink"
-    android:clickable="true"
-    android:focusable="true" />
-<TextView
-    android:id="@+id/reason2"
-    android:layout_width="wrap_content"
-    android:layout_height="38dp"
-    android:background="@drawable/bg_chip"
-    android:gravity="center"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
-    android:text="Count correction"
-    android:textSize="13sp"
-    android:textStyle="bold"
-    android:textColor="@color/ink"
-    android:clickable="true"
-    android:focusable="true" />
-</LinearLayout>
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical">
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Label"
-    android:labelFor="@id/inputReference"
-    android:text="Delivery reference (optional)" />
-<Space android:layout_width="match_parent" android:layout_height="6dp" />
-<EditText
-    android:id="@+id/inputReference"
-    android:layout_width="match_parent"
-    android:layout_height="50dp"
-    android:background="@drawable/bg_input"
-    android:paddingStart="14dp"
-    android:paddingEnd="14dp"
-    android:hint="e.g. DR-10294"
-    android:inputType="text"
-    android:textSize="15sp"
-    android:textColor="@color/ink"
-    android:textColorHint="@color/muted" />
-</LinearLayout>
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:gravity="center_vertical"
-     android:background="@drawable/bg_round"
-    android:backgroundTint="@color/green_tint"
-    android:padding="14dp">
-<TextView
-    android:layout_width="0dp"
-    android:layout_weight="1"
-    android:layout_height="wrap_content"
-    style="@style/Text.Bold"
-    android:text="New stock after saving" android:textColor="@color/green_dark"/>
-<TextView
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    style="@style/Text.Big"
-    android:text="56" android:id="@+id/txtNewStock"
-    android:textColor="@color/green_dark"/>
-</LinearLayout>
-<com.google.android.material.button.MaterialButton
-    android:id="@+id/btnSave"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    style="@style/Btn.Primary"
-    android:text="Save stock-in"
-    app:icon="@drawable/ic_check" />
-<TextView
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    style="@style/Text.Muted"
-    android:text="Logged as Maria S. in inventory history" android:gravity="center"/>
-</LinearLayout>
-</ScrollView>
-<!-- ===== Bottom menu =====
-     NavHelper.java puts nav_employee.xml or nav_admin.xml in here,
-     depending on who logged in. -->
-<FrameLayout
-    android:id="@+id/navContainer"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content" />
+    <!-- ===== App bar (green) + orange stripe ===== -->
+    <LinearLayout
+        android:id="@+id/appBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:background="@color/green"
+        android:paddingStart="20dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="12dp"
+        android:minHeight="64dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/txtTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.AppTitle"
+                android:text="Stock" />
+
+            <TextView
+                android:id="@+id/txtSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                style="@style/Text.AppSub"
+                android:text="Record deliveries and adjustments" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="5dp"
+        android:background="@color/orange" />
+    <include layout="@layout/banner_offline" />
+
+    <!-- ===== Scrolling content ===== -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:divider="@drawable/divider_space"
+            android:showDividers="middle"
+            android:padding="16dp">
+
+            <!-- Segmented Toggle: Stock-in vs Adjustment -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_segment"
+                android:padding="4dp">
+
+                <TextView
+                    android:id="@+id/tab0"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="40dp"
+                    android:background="@drawable/bg_segment_on"
+                    android:gravity="center"
+                    android:text="Stock-in"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/green"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/tab1"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="40dp"
+                    android:gravity="center"
+                    android:text="Adjustment"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/muted"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btnScanItem"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:minHeight="56dp"
+                android:background="@drawable/bg_dashed_green"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:src="@drawable/ic_scan"
+                    app:tint="@color/green_dark"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Heading"
+                    android:text="Scan delivered item"
+                    android:layout_marginStart="10dp"
+                    android:textColor="@color/green_dark" />
+            </LinearLayout>
+
+            <!-- Product that was scanned -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:divider="@drawable/divider_space"
+                android:showDividers="middle"
+                android:background="@drawable/bg_card"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_round"
+                        android:backgroundTint="@color/blue_tint"
+                        android:gravity="center"
+                        android:text="B"
+                        android:textColor="@color/blue_text"
+                        android:textSize="20sp"
+                        android:fontFamily="sans-serif-black"
+                        android:importantForAccessibility="no" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:layout_marginStart="12dp">
+
+                        <TextView
+                            android:id="@+id/txtProductName"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Heading"
+                            android:text="Bottled Water 500ml" />
+
+                        <TextView
+                            android:id="@+id/txtProductInfo"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Muted"
+                            android:text="4801234500789 · Drinks" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        style="@style/Text.Badge"
+                        android:backgroundTint="@color/red_tint"
+                        android:textColor="@color/red"
+                        android:text="Low" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:divider="@drawable/divider_space"
+                    android:showDividers="middle">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_round"
+                        android:backgroundTint="@color/bg"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Muted"
+                            android:text="Current stock" />
+
+                        <TextView
+                            android:id="@+id/txtCurrentStock"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Big"
+                            android:text="8"
+                            android:textSize="20sp"
+                            android:textColor="@color/red" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:background="@drawable/bg_round"
+                        android:backgroundTint="@color/bg"
+                        android:padding="12dp">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Muted"
+                            android:text="Reorder level" />
+
+                        <TextView
+                            android:id="@+id/txtReorderLevel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            style="@style/Text.Big"
+                            android:text="24"
+                            android:textSize="20sp"
+                            android:textColor="@color/ink" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtQtyLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Label"
+                    android:text="Quantity received" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:divider="@drawable/divider_space"
+                    android:showDividers="middle">
+
+                    <ImageButton
+                        android:id="@+id/btnQtyMinus"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_input"
+                        android:src="@drawable/ic_minus"
+                        app:tint="@color/ink"
+                        android:contentDescription="Decrease quantity" />
+
+                    <TextView
+                        android:id="@+id/txtQty"
+                        android:layout_width="0dp"
+                        android:layout_weight="1"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_input_active"
+                        android:gravity="center"
+                        android:text="48"
+                        android:textSize="24sp"
+                        android:fontFamily="sans-serif-black"
+                        android:textColor="@color/ink" />
+
+                    <ImageButton
+                        android:id="@+id/btnQtyPlus"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:background="@drawable/bg_round"
+                        android:backgroundTint="@color/green"
+                        android:src="@drawable/ic_plus"
+                        app:tint="@color/white"
+                        android:contentDescription="Increase quantity" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Reason: only shown on the Adjustment tab -->
+            <LinearLayout
+                android:id="@+id/reasonRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:divider="@drawable/divider_space"
+                android:showDividers="middle">
+
+                <TextView
+                    android:id="@+id/reason0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_chip_on"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="Damaged"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/white"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/reason1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="Expired"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+                <TextView
+                    android:id="@+id/reason2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_chip"
+                    android:gravity="center"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:text="Count correction"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/ink"
+                    android:clickable="true"
+                    android:focusable="true" />
+            </LinearLayout>
+
+            <!-- Notes / Reference field -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/txtReferenceLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Label"
+                    android:labelFor="@id/inputReference"
+                    android:text="Delivery reference (optional)" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp" />
+
+                <EditText
+                    android:id="@+id/inputReference"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:background="@drawable/bg_input"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:hint="e.g. DR-10294"
+                    android:inputType="text"
+                    android:textSize="15sp"
+                    android:textColor="@color/ink"
+                    android:textColorHint="@color/muted" />
+            </LinearLayout>
+
+            <!-- Live Preview Card: New stock after saving -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_round"
+                android:backgroundTint="@color/green_tint"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Bold"
+                    android:text="New stock after saving"
+                    android:textColor="@color/green_dark" />
+
+                <TextView
+                    android:id="@+id/txtNewStock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    style="@style/Text.Big"
+                    android:text="56"
+                    android:textColor="@color/green_dark" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Btn.Primary"
+                android:text="Save stock-in"
+                app:icon="@drawable/ic_check" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/Text.Muted"
+                android:text="Logged as Maria S. in inventory history"
+                android:gravity="center" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- ===== Bottom menu ===== -->
+    <FrameLayout
+        android:id="@+id/navContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
 
 </LinearLayout>

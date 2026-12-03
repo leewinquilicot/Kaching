@@ -163,6 +163,13 @@
     android:textStyle="bold"/>
 </LinearLayout>
 </LinearLayout>
+<com.google.android.material.button.MaterialButton
+    android:id="@+id/btnViewAllTransactions"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    style="@style/Btn.Primary"
+    android:text="View All Transactions"
+    app:icon="@drawable/ic_receipt" />
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="wrap_content"

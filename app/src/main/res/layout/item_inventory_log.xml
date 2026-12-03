@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="12dp"
+    android:paddingBottom="12dp">
+
+    <TextView
+        android:id="@+id/txtQtyBadge"
+        android:layout_width="52dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_round"
+        android:backgroundTint="@color/green_tint"
+        android:gravity="center"
+        android:textColor="@color/green_dark"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        tools:text="+48" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginStart="12dp">
+
+        <TextView
+            android:id="@+id/txtProductName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Bold"
+            android:textSize="15sp"
+            tools:text="Bottled Water 500ml" />
+
+        <TextView
+            android:id="@+id/txtLogSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            style="@style/Text.Muted"
+            tools:text="Stock-in · Maria S. · 2:05 PM" />
+    </LinearLayout>
+</LinearLayout>

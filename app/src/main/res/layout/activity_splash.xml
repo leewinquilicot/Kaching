@@ -15,17 +15,12 @@
         android:orientation="vertical"
         android:gravity="center">
 
-        <!-- Logo: orange rounded square with a K -->
-        <TextView
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:background="@drawable/bg_round"
-            android:backgroundTint="@color/orange"
-            android:gravity="center"
-            android:text="K"
-            android:textColor="@color/ink"
-            android:textSize="52sp"
-            android:fontFamily="sans-serif-black" />
+        <!-- Logo: Shopping basket icon -->
+        <ImageView
+            android:layout_width="100dp"
+            android:layout_height="100dp"
+            android:src="@drawable/ic_app_logo"
+            android:contentDescription="@string/app_logo_desc" />
 
         <TextView
             android:layout_width="wrap_content"

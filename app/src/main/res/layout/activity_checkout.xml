@@ -59,6 +59,7 @@
     android:layout_width="match_parent"
     android:layout_height="5dp"
     android:background="@color/orange" />
+<include layout="@layout/banner_offline" />
 <!-- ===== Camera / barcode scanner area (placeholder until ZXing is added) ===== -->
 <FrameLayout
     android:id="@+id/scannerArea"

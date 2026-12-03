@@ -13,19 +13,17 @@ import androidx.appcompat.app.AppCompatActivity;
 /**
  * Stock screen with two tabs:
  *  - Stock-in:   a delivery arrived -> ADD to the stock
- *  - Adjustment: damaged / expired / count correction -> REMOVE from the stock
- *
- * Uses one sample product (Bottled Water). LATER: the scanned barcode
- * picks the product from Supabase, and Save writes to "inventory_logs".
+ *  - Adjustment: damaged / expired / count correction -> REMOVE from the stock (preventing negative totals)
  */
 public class StockInActivity extends AppCompatActivity {
 
     private int currentStock = 8;     // sample value
-    private int quantity = 48;        // the number in the big box
+    private int quantity = 48;        // the number in the quantity box
     private boolean adjustmentMode = false;
     private String reason = "Damaged";
 
-    private TextView txtQty, txtNewStock, txtCurrentStock, txtQtyLabel;
+    private TextView txtQty, txtNewStock, txtCurrentStock, txtQtyLabel, txtReferenceLabel;
+    private EditText inputReference;
     private Button btnSave;
 
     @Override
@@ -35,14 +33,17 @@ public class StockInActivity extends AppCompatActivity {
         UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
 
+        // Setup offline warning banner helper state (online by default)
+        UiHelper.setOfflineBannerVisible(this, false, R.id.btnSave);
+
         txtQty = findViewById(R.id.txtQty);
         txtNewStock = findViewById(R.id.txtNewStock);
         txtCurrentStock = findViewById(R.id.txtCurrentStock);
         txtQtyLabel = findViewById(R.id.txtQtyLabel);
+        txtReferenceLabel = findViewById(R.id.txtReferenceLabel);
+        inputReference = findViewById(R.id.inputReference);
         btnSave = findViewById(R.id.btnSave);
         LinearLayout reasonRow = findViewById(R.id.reasonRow);
-        EditText inputReference = findViewById(R.id.inputReference);
-        View referenceBox = (View) inputReference.getParent(); // the label + box together
 
         // EVENT: the two tabs at the top
         TextView[] tabs = {findViewById(R.id.tab0), findViewById(R.id.tab1)};
@@ -50,15 +51,15 @@ public class StockInActivity extends AppCompatActivity {
             UiHelper.selectTab(tabs, 0);
             adjustmentMode = false;
             reasonRow.setVisibility(View.GONE);
-            referenceBox.setVisibility(View.VISIBLE);
             updateNumbers();
         });
         tabs[1].setOnClickListener(v -> {
             UiHelper.selectTab(tabs, 1);
             adjustmentMode = true;
             reasonRow.setVisibility(View.VISIBLE);
-            referenceBox.setVisibility(View.GONE);
-            if (quantity > currentStock) quantity = 1; // can't remove more than we have
+            if (quantity > currentStock) {
+                quantity = Math.max(1, currentStock);
+            }
             updateNumbers();
         });
 
@@ -74,35 +75,43 @@ public class StockInActivity extends AppCompatActivity {
 
         // EVENT: - and + buttons
         findViewById(R.id.btnQtyMinus).setOnClickListener(v -> {
-            if (quantity > 1) quantity--;
-            updateNumbers();
+            if (quantity > 1) {
+                quantity--;
+                updateNumbers();
+            }
         });
         findViewById(R.id.btnQtyPlus).setOnClickListener(v -> {
-            if (adjustmentMode && quantity >= currentStock) {
-                Toast.makeText(this, "Can't remove more than the current stock", Toast.LENGTH_SHORT).show();
-                return;
+            if (adjustmentMode) {
+                if (quantity >= currentStock) {
+                    Toast.makeText(this, "Cannot deduct more than current stock (" + currentStock + ")", Toast.LENGTH_SHORT).show();
+                    return;
+                }
             }
             quantity++;
             updateNumbers();
         });
 
-        // EVENT: Scan delivered item (ZXing later)
+        // EVENT: Scan delivered item
         findViewById(R.id.btnScanItem).setOnClickListener(v ->
                 Toast.makeText(this, "Barcode scanner (ZXing) will be added here", Toast.LENGTH_SHORT).show());
 
         // EVENT: Save
         btnSave.setOnClickListener(v -> {
-            // TODO Supabase: update products.stock_qty and add a row to inventory_logs
+            String referenceText = inputReference.getText().toString().trim();
             String message;
             if (adjustmentMode) {
                 currentStock = currentStock - quantity;
-                message = "Removed " + quantity + " (" + reason + ")";
+                message = "Deducted " + quantity + " (" + reason + ")";
             } else {
                 currentStock = currentStock + quantity;
                 message = "Added " + quantity + " to stock";
             }
+            if (!referenceText.isEmpty()) {
+                message += " [Ref: " + referenceText + "]";
+            }
             Toast.makeText(this, message + " · logged as " + Session.fullName, Toast.LENGTH_LONG).show();
             quantity = 1;
+            if (inputReference != null) inputReference.setText("");
             updateNumbers();
         });
 
@@ -113,12 +122,19 @@ public class StockInActivity extends AppCompatActivity {
     private void updateNumbers() {
         int newStock;
         if (adjustmentMode) {
-            newStock = currentStock - quantity;
-            txtQtyLabel.setText("Quantity to remove");
-            btnSave.setText("Save adjustment");
+            if (quantity > currentStock) {
+                quantity = Math.max(1, currentStock);
+            }
+            newStock = Math.max(0, currentStock - quantity);
+            txtQtyLabel.setText("Quantity to deduct");
+            if (txtReferenceLabel != null) txtReferenceLabel.setText("Notes / Reason details (optional)");
+            if (inputReference != null) inputReference.setHint("e.g. Damaged in transit, expired batch");
+            btnSave.setText("Save Adjustment");
         } else {
             newStock = currentStock + quantity;
             txtQtyLabel.setText("Quantity received");
+            if (txtReferenceLabel != null) txtReferenceLabel.setText("Delivery reference (optional)");
+            if (inputReference != null) inputReference.setHint("e.g. DR-10294");
             btnSave.setText("Save stock-in");
         }
         txtQty.setText(String.valueOf(quantity));

@@ -70,6 +70,9 @@ public class CheckoutActivity extends AppCompatActivity {
         txtTotal = findViewById(R.id.txtTotal);
         btnCharge = findViewById(R.id.btnCharge);
 
+        // Setup offline warning banner helper state (online by default)
+        UiHelper.setOfflineBannerVisible(this, false, R.id.btnCharge);
+
         // Transaction number in the green bar, e.g. KC-20261201-0043
         TextView txtSubtitle = findViewById(R.id.txtSubtitle);
         txtSubtitle.setText(makeTransactionNumber());

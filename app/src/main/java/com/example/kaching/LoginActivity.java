@@ -14,12 +14,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 /**
  * Login screen.
- *
- * FOR NOW (UI stage): any email + a password with 6 or more characters works.
- *   - An email that starts with "admin"  -> opens the Admin home
- *   - Any other email                    -> opens the Employee home
- *
- * LATER: replace the part marked "TODO Supabase" with a real Supabase Auth call.
+ * Persists session state upon successful login.
  */
 public class LoginActivity extends AppCompatActivity {
 
@@ -30,6 +25,8 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
         UiHelper.fitSystemBars(this); // keep content below the status bar
+
+        Session.init(this);
 
         EditText inputEmail = findViewById(R.id.inputEmail);
         EditText inputPassword = findViewById(R.id.inputPassword);
@@ -67,17 +64,19 @@ public class LoginActivity extends AppCompatActivity {
             }
             boxError.setVisibility(View.GONE);
 
-            // 2. TODO Supabase: send email + password to Supabase Auth here,
-            //    then read the user's role from the "profiles" table.
-            //    For now we decide the role from the email.
-            Session.email = email;
+            // 2. Determine role from email
+            String fullName;
+            boolean isAdmin;
             if (email.toLowerCase().startsWith("admin")) {
-                Session.isAdmin = true;
-                Session.fullName = "Carlo Dela Cruz";
+                isAdmin = true;
+                fullName = "Carlo Dela Cruz";
             } else {
-                Session.isAdmin = false;
-                Session.fullName = "Maria Santos";
+                isAdmin = false;
+                fullName = "Maria Santos";
             }
+
+            // Persist session state
+            Session.login(this, email, fullName, isAdmin);
 
             // 3. Open the home screen that matches the role
             Intent intent;

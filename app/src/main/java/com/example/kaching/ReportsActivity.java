@@ -1,5 +1,6 @@
 package com.example.kaching;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -8,7 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 /**
  * Sales reports (Admin). Day / Week / Month tabs swap the sample numbers.
- * LATER: compute these from the Supabase "transactions" table.
+ * Provides a button to view all transactions in Admin mode.
  */
 public class ReportsActivity extends AppCompatActivity {
 
@@ -39,6 +40,13 @@ public class ReportsActivity extends AppCompatActivity {
                 txtTxnCount.setText(counts[index]);
             });
         }
+
+        // EVENT: View All Transactions button -> opens SalesHistoryActivity in Admin mode
+        findViewById(R.id.btnViewAllTransactions).setOnClickListener(v -> {
+            Session.isAdmin = true;
+            Intent intent = new Intent(this, SalesHistoryActivity.class);
+            startActivity(intent);
+        });
 
         // EVENT: share icon
         findViewById(R.id.btnExport).setOnClickListener(v ->

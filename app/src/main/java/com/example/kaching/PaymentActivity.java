@@ -21,7 +21,7 @@ import java.util.Locale;
 
 /**
  * Payment screen.
- *  - Senior Citizen / PWD switch: removes the 12% VAT, then takes 20% off
+ *  - Senior Citizen / PWD switch: smoothly reveals ID field, removes 12% VAT, then takes 20% off
  *  - Payment method: Cash, E-wallet or Card (E-wallet/Card are only recorded)
  *  - Amount received: a TextWatcher recomputes the change while typing
  */
@@ -48,6 +48,9 @@ public class PaymentActivity extends AppCompatActivity {
         setContentView(R.layout.activity_payment);
         UiHelper.fitSystemBars(this); // keep content below the status bar
 
+        // Setup offline warning banner helper state (online by default)
+        UiHelper.setOfflineBannerVisible(this, false, R.id.btnConfirm);
+
         // 1. Read the values sent by Checkout (default values are only for testing)
         total = getIntent().getDoubleExtra("total", 239.00);
         itemCount = getIntent().getIntExtra("itemCount", 5);
@@ -71,10 +74,19 @@ public class PaymentActivity extends AppCompatActivity {
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
 
-        // EVENT: Senior Citizen / PWD switch
+        // EVENT: Senior Citizen / PWD switch with smooth reveal
         switchDiscount.setOnCheckedChangeListener((buttonView, isChecked) -> {
             discountOn = isChecked;
-            inputDiscountId.setVisibility(isChecked ? View.VISIBLE : View.GONE);
+            if (isChecked) {
+                inputDiscountId.setVisibility(View.VISIBLE);
+                inputDiscountId.setAlpha(0f);
+                inputDiscountId.animate().alpha(1f).setDuration(200).start();
+            } else {
+                inputDiscountId.animate().alpha(0f).setDuration(200)
+                        .withEndAction(() -> inputDiscountId.setVisibility(View.GONE))
+                        .start();
+                inputDiscountId.setText("");
+            }
             computeAmountDue();
         });
 

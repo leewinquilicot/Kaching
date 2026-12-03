@@ -51,6 +51,7 @@
     android:layout_width="match_parent"
     android:layout_height="5dp"
     android:background="@color/orange" />
+<include layout="@layout/banner_offline" />
 <!-- ===== Scrolling content ===== -->
 <ScrollView
     android:layout_width="match_parent"
