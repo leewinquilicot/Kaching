@@ -30,6 +30,12 @@ public interface SupabaseApi {
     @POST("auth/v1/token")
     Call<Models.AuthResponse> signIn(@Query("grant_type") String grantType, @Body JsonObject body);
 
+    @POST("auth/v1/signup")
+    Call<JsonObject> signUp(@Body JsonObject body);
+
+    @POST("rest/v1/rpc/activate_account")
+    Call<ResponseBody> activateAccount(@Body JsonObject body);
+
     @PUT("auth/v1/user")
     Call<ResponseBody> updateUser(@Body JsonObject body);
 

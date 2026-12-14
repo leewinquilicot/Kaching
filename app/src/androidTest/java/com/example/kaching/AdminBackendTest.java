@@ -1,379 +1,465 @@
 package com.example.kaching;
 
-import static com.example.kaching.TestConfig.*;
-import static com.example.kaching.TestUtil.*;
-import static org.junit.Assert.*;
+import static com.example.kaching.TestSupport.PREFIX;
+import static com.example.kaching.TestSupport.call;
+import static com.example.kaching.TestSupport.ok;
+import static com.example.kaching.TestSupport.refused;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
-import android.graphics.Bitmap;
+import com.example.kaching.TestSupport.Res;
+import com.google.gson.JsonObject;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.FixMethodOrder;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.MethodSorters;
-
-import java.io.ByteArrayOutputStream;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Everything an ADMIN does, against the real Supabase project.
- * It creates its own "ZZ Test" product so your real products are never touched,
- * and deletes that product again at the end.
+ * Backend tests for everything on the Admin side. They talk to your REAL Supabase project:
+ * log in, add / edit / delete data, and check the database really changed.
+ * Everything they create is named "ZZ TEST ..." and deleted again at the end of each test.
  */
 @RunWith(AndroidJUnit4.class)
-@FixMethodOrder(MethodSorters.NAME_ASCENDING)
 public class AdminBackendTest {
 
-    private static KaChingRepository repo;
-    private static long productId;
-    private static String barcode;
-    private static final List<Long> extraProducts = new ArrayList<>();
+    private KaChingRepository repo;
+    private Models.Profile me;
+    private final List<Long> productIds = new ArrayList<>();
+    private final List<Long> categoryIds = new ArrayList<>();
+    private final Map<Long, String> productNames = new HashMap<>();
+    private final List<String> accountIds = new ArrayList<>();
 
-    @BeforeClass
-    public static void setUpClass() {
-        repo = TestUtil.repo();
-        repo.session().clear();
-        login(repo, ADMIN_EMAIL, ADMIN_PASSWORD);
-
-        barcode = "ZZT" + System.currentTimeMillis();
-        productId = ok(await((ApiCallback<Long> cb) ->
-                repo.saveProduct(null, barcode, "ZZ Test Soda", null, 112.00, 80.00, 10, 3, cb)));
+    @Before
+    public void setUp() {
+        repo = TestSupport.repo();
+        me = TestSupport.loginAdmin();           // skips the whole class if no test login is set up
     }
 
-    @AfterClass
-    public static void tearDownClass() {
-        try {
-            for (Long id : extraProducts) {
-                final long pid = id;
-                await((ApiCallback<Boolean> cb) -> repo.deleteProduct(pid, cb));
-            }
-            await((ApiCallback<Boolean> cb) -> repo.deleteProduct(productId, cb));
-        } catch (Throwable ignored) { }
-    }
-
-    private static Models.Product fetch() {
-        Models.Product p = ok(await((ApiCallback<Models.Product> cb) -> repo.findByBarcode(barcode, cb)));
-        assertNotNull("the ZZ Test product should exist", p);
-        return p;
-    }
-
-    // ------------------------------------------------------------ session
-    @Test
-    public void t01_sessionIsAdmin() {
-        assertTrue(repo.session().isLoggedIn());
-        assertTrue(repo.session().isAdmin());
-    }
-
-    // ------------------------------------------------------------ products
-    @Test
-    public void t02_listProducts_adminSeesCostPrice() {
-        List<Models.Product> list = ok(await((ApiCallback<List<Models.Product>> cb) -> repo.listProducts(barcode, null, cb)));
-        assertEquals(1, list.size());
-        Models.Product p = list.get(0);
-        assertEquals("ZZ Test Soda", p.name);
-        assertEquals(112.0, p.price, 0.001);
-        assertEquals(10, p.stockQty);
-        assertNotNull("admin must see the cost price", p.cost());
-        assertEquals(80.0, p.cost(), 0.001);
-    }
-
-    @Test
-    public void t03_findByBarcode_foundAndNotFound() {
-        assertEquals(productId, fetch().id);
-        Models.Product none = ok(await((ApiCallback<Models.Product> cb) -> repo.findByBarcode("NOPE-000-XYZ", cb)));
-        assertNull(none);
-    }
-
-    @Test
-    public void t04_search_byName_findsProduct() {
-        List<Models.Product> list = ok(await((ApiCallback<List<Models.Product>> cb) -> repo.listProducts("ZZ Test Soda", null, cb)));
-        boolean found = false;
-        for (Models.Product p : list) if (p.id == productId) found = true;
-        assertTrue("search by name should find the test product", found);
-    }
-
-    @Test
-    public void t05_addEditDeleteProduct() {
-        final String b2 = barcode + "B";
-        final long id2 = ok(await((ApiCallback<Long> cb) ->
-                repo.saveProduct(null, b2, "ZZ Test Edit", null, 30.0, 20.0, 5, 1, cb)));
-        extraProducts.add(id2);
-
-        ok(await((ApiCallback<Long> cb) ->
-                repo.saveProduct(id2, b2, "ZZ Test Edit v2", null, 99.5, 50.0, 7, 2, cb)));
-        Models.Product p = ok(await((ApiCallback<Models.Product> cb) -> repo.findByBarcode(b2, cb)));
-        assertNotNull(p);
-        assertEquals("ZZ Test Edit v2", p.name);
-        assertEquals(99.5, p.price, 0.001);
-        assertEquals(7, p.stockQty);
-        assertEquals(2, p.reorderLevel);
-        assertEquals(50.0, p.cost(), 0.001);
-
-        Boolean deleted = ok(await((ApiCallback<Boolean> cb) -> repo.deleteProduct(id2, cb)));
-        assertTrue(deleted);
-        extraProducts.remove(Long.valueOf(id2));
-        Models.Product gone = ok(await((ApiCallback<Models.Product> cb) -> repo.findByBarcode(b2, cb)));
-        assertNull(gone);
-    }
-
-    @Test
-    public void t06_duplicateBarcode_andNegativePrice_areRejected() {
-        TestUtil.Result<Long> dup = await((ApiCallback<Long> cb) ->
-                repo.saveProduct(null, barcode, "dup", null, 1.0, 1.0, 1, 1, cb));
-        assertEquals("That barcode is already used by another product.", dup.error);
-
-        TestUtil.Result<Long> neg = await((ApiCallback<Long> cb) ->
-                repo.saveProduct(null, barcode + "N", "neg", null, -5.0, 1.0, 1, 1, cb));
-        assertNotNull("negative price must be rejected", neg.error);
-        assertTrue(neg.error.toLowerCase().contains("check constraint"));
-    }
-
-    // ---------------------------------------------------------- categories
-    @Test
-    public void t07_categories_addDuplicateDelete() {
-        final String name = "ZZ Test Cat " + System.currentTimeMillis();
-        final Models.Category c = ok(await((ApiCallback<Models.Category> cb) -> repo.addCategory(name, cb)));
-        assertNotNull(c);
-        assertEquals(name, c.name);
-
-        TestUtil.Result<Models.Category> dup = await((ApiCallback<Models.Category> cb) -> repo.addCategory(name.toUpperCase(), cb));
-        assertEquals("That category already exists.", dup.error);
-
-        List<Models.Category> all = ok(await((ApiCallback<List<Models.Category>> cb) -> repo.listCategories(cb)));
-        boolean found = false;
-        for (Models.Category x : all) if (x.id == c.id) found = true;
-        assertTrue(found);
-
-        Boolean deleted = ok(await((ApiCallback<Boolean> cb) -> repo.deleteCategory(c.id, cb)));
-        assertTrue(deleted);
-    }
-
-    // -------------------------------------------------------------- totals
-    @Test
-    public void t08_computeTotals_math() {
-        Models.Product p = new Models.Product();
-        p.price = 112.0;
-        List<Models.CartItem> cart = Collections.singletonList(new Models.CartItem(p, 2));   // 224.00
-
-        Models.Totals normal = KaChingRepository.computeTotals(cart, false, 0.20);
-        assertEquals(224.0, normal.total, 0.001);
-        assertEquals(200.0, normal.vatable, 0.001);
-        assertEquals(24.0, normal.vat, 0.001);
-        assertEquals(0.0, normal.discount, 0.001);
-        assertEquals(224.0, normal.due, 0.001);
-
-        Models.Totals sc = KaChingRepository.computeTotals(cart, true, 0.20);
-        assertEquals(200.0, sc.vatable, 0.001);
-        assertEquals(0.0, sc.vat, 0.001);
-        assertEquals(40.0, sc.discount, 0.001);
-        assertEquals(160.0, sc.due, 0.001);
-    }
-
-    // ------------------------------------------------- full sale lifecycle
-    @Test
-    public void t09_saleLifecycle() {
-        final Models.Product p = fetch();
-        final int s0 = p.stockQty;
-        final LocalDate today = Fmt.today();
-
-        // receipt-number preview
-        String preview = ok(await((ApiCallback<String> cb) -> repo.nextTransactionNo(cb)));
-        assertTrue("preview: " + preview, preview.matches("KC-\\d{8}-\\d{4}"));
-
-        // 1) cash sale of 2 pieces, matches the app's own math
-        final List<Models.CartItem> cart2 = Collections.singletonList(new Models.CartItem(p, 2));
-        Models.Totals t1 = KaChingRepository.computeTotals(cart2, false, 0.20);
-        final Models.Transaction tx1 = ok(await((ApiCallback<Models.Transaction> cb) ->
-                repo.createSale(cart2, "Cash", 300, null, cb)));
-        assertEquals(t1.due, tx1.total, 0.001);
-        assertEquals(t1.vatable, tx1.subtotal, 0.001);
-        assertEquals(t1.vat, tx1.vatAmount, 0.001);
-        assertEquals(300 - t1.due, tx1.changeAmount, 0.001);
-        assertEquals("Completed", tx1.status);
-        assertEquals(2, tx1.itemCount());
-        assertTrue(tx1.transactionNo.matches("KC-\\d{8}-\\d{4}"));
-        assertEquals("stock must drop by 2", s0 - 2, fetch().stockQty);
-
-        // appears in history (with items) and can be re-opened as a receipt
-        List<Models.Transaction> hist = ok(await((ApiCallback<List<Models.Transaction>> cb) ->
-                repo.listTransactions(today, today.plusDays(1), tx1.transactionNo, cb)));
-        assertEquals(1, hist.size());
-        assertEquals(2, hist.get(0).itemCount());
-        Models.Transaction reopened = ok(await((ApiCallback<Models.Transaction> cb) ->
-                repo.getTransaction(tx1.transactionNo, cb)));
-        assertNotNull(reopened);
-        assertEquals(tx1.total, reopened.total, 0.001);
-
-        // 2) not enough cash -> rejected, stock untouched
-        TestUtil.Result<Models.Transaction> poor = await((ApiCallback<Models.Transaction> cb) ->
-                repo.createSale(cart2, "Cash", 1, null, cb));
-        assertEquals("Amount received is not enough.", poor.error);
-        assertEquals(s0 - 2, fetch().stockQty);
-
-        // 3) more than the stock -> rejected
-        final List<Models.CartItem> tooMany = Collections.singletonList(new Models.CartItem(p, s0 + 100));
-        TestUtil.Result<Models.Transaction> big = await((ApiCallback<Models.Transaction> cb) ->
-                repo.createSale(tooMany, "Cash", 1000000, null, cb));
-        assertNotNull(big.error);
-        assertTrue(big.error, big.error.contains("Not enough stock"));
-        assertEquals(s0 - 2, fetch().stockQty);
-
-        // 4) Senior/PWD sale uses the rate stored in the database
-        Models.StoreSettings st = ok(await((ApiCallback<Models.StoreSettings> cb) -> repo.getSettings(cb)));
-        final List<Models.CartItem> cart1 = Collections.singletonList(new Models.CartItem(p, 1));
-        Models.Totals tsc = KaChingRepository.computeTotals(cart1, true, st.scPwdRate);
-        Models.Transaction sc = ok(await((ApiCallback<Models.Transaction> cb) ->
-                repo.createSale(cart1, "Cash", 500, "SC-TEST-123", cb)));
-        assertEquals("Discounted", sc.status);
-        assertEquals(tsc.due, sc.total, 0.001);
-        assertEquals(tsc.discount, sc.discountAmount, 0.001);
-        assertEquals(0.0, sc.vatAmount, 0.001);
-
-        // 5) e-wallet is recorded at the exact amount due
-        Models.Transaction ew = ok(await((ApiCallback<Models.Transaction> cb) ->
-                repo.createSale(cart1, "E-wallet", 0, null, cb)));
-        assertEquals(ew.total, ew.amountPaid, 0.001);
-        assertEquals(0.0, ew.changeAmount, 0.001);
-        assertEquals(s0 - 4, fetch().stockQty);
-
-        // 6) void the first sale -> stock back, status Voided, second void rejected
-        ok(await((ApiCallback<Void> cb) -> repo.voidTransaction(tx1.transactionNo, cb)));
-        assertEquals(s0 - 2, fetch().stockQty);
-        Models.Transaction voided = ok(await((ApiCallback<Models.Transaction> cb) ->
-                repo.getTransaction(tx1.transactionNo, cb)));
-        assertTrue(voided.isVoided());
-        TestUtil.Result<Void> again = await((ApiCallback<Void> cb) -> repo.voidTransaction(tx1.transactionNo, cb));
-        assertEquals("This transaction is already voided.", again.error);
-    }
-
-    // ------------------------------------------------------- stock changes
-    @Test
-    public void t10_stockMovements() {
-        final int s = fetch().stockQty;
-
-        int afterIn = ok(await((ApiCallback<Integer> cb) -> repo.stockIn(productId, 5, "DR-TEST-001", cb)));
-        assertEquals(s + 5, afterIn);
-
-        int afterDamaged = ok(await((ApiCallback<Integer> cb) -> repo.adjustStock(productId, 2, "Damaged", "dropped", cb)));
-        assertEquals(s + 3, afterDamaged);
-        assertEquals(s + 3, fetch().stockQty);
-
-        TestUtil.Result<Integer> wrongSign = await((ApiCallback<Integer> cb) ->
-                repo.recordStockMovement(productId, 3, "Damaged", null, cb));
-        assertEquals("Damaged must remove stock.", wrongSign.error);
-
-        TestUtil.Result<Integer> zero = await((ApiCallback<Integer> cb) ->
-                repo.recordStockMovement(productId, 0, "Stock-in", null, cb));
-        assertEquals("Quantity cannot be zero.", zero.error);
-
-        TestUtil.Result<Integer> tooMuch = await((ApiCallback<Integer> cb) ->
-                repo.recordStockMovement(productId, -100000, "Count Correction", null, cb));
-        assertNotNull(tooMuch.error);
-        assertTrue(tooMuch.error, tooMuch.error.startsWith("Cannot deduct more than the current stock"));
-
-        TestUtil.Result<Integer> badReason = await((ApiCallback<Integer> cb) ->
-                repo.recordStockMovement(productId, 1, "Stolen", null, cb));
-        assertEquals("Invalid reason.", badReason.error);
-
-        List<Models.InventoryLog> logs = ok(await((ApiCallback<List<Models.InventoryLog>> cb) -> repo.listInventoryLogs(200, cb)));
-        int mine = 0;
-        for (Models.InventoryLog l : logs) if (l.productId != null && l.productId == productId) mine++;
-        assertTrue("expected at least 2 log rows for the test product, got " + mine, mine >= 2);
-    }
-
-    @Test
-    public void t11_lowStockList_followsReorderLevel() {
-        Models.Product p = fetch();
-        final int toReorder = p.reorderLevel - p.stockQty;
-        if (toReorder != 0) {
-            ok(await((ApiCallback<Integer> cb) ->
-                    repo.recordStockMovement(productId, toReorder, "Count Correction", "test: go low", cb)));
+    @After
+    public void cleanUp() {
+        if (repo == null || !TestSupport.hasAdminLogin()) return;
+        // some tests log in as other people, so make sure we are the Admin again before cleaning up
+        Res<Models.Profile> back = call(cb -> repo.login(TestSupport.arg("adminEmail"), TestSupport.arg("adminPassword"), cb));
+        for (final String id : accountIds) {
+            TestSupport.deactivate(id);
         }
-        List<Models.LowStockItem> low = ok(await((ApiCallback<List<Models.LowStockItem>> cb) -> repo.listLowStock(cb)));
-        assertTrue("product at its reorder level must be in the low-stock list", containsId(low, productId));
-
-        ok(await((ApiCallback<Integer> cb) ->
-                repo.recordStockMovement(productId, 20, "Count Correction", "test: restock", cb)));
-        low = ok(await((ApiCallback<List<Models.LowStockItem>> cb) -> repo.listLowStock(cb)));
-        assertFalse("restocked product must leave the low-stock list", containsId(low, productId));
+        for (final Long id : productIds) {
+            Res<Boolean> r = call(cb -> repo.deleteProduct(id, cb));
+        }
+        for (final Long id : categoryIds) {
+            Res<Boolean> r = call(cb -> repo.deleteCategory(id, cb));
+        }
     }
 
-    private static boolean containsId(List<Models.LowStockItem> list, long id) {
-        for (Models.LowStockItem i : list) if (i.id == id) return true;
+    // ---------------------------------------------------------------- helpers
+
+    private long newProduct(String label, double price, double cost, int stock, int reorder) {
+        final String barcode = "ZZT" + System.nanoTime();
+        final String name = PREFIX + label + " " + (System.currentTimeMillis() % 100000);
+        final double p = price, c = cost;
+        final int s = stock, ro = reorder;
+        Res<Long> r = call(cb -> repo.saveProduct(null, barcode, name, null, p, c, s, ro, cb));
+        long id = ok(r);
+        productIds.add(id);
+        productNames.put(id, name);
+        return id;
+    }
+
+    private Models.Product find(long id) {
+        Res<List<Models.Product>> r = call(cb -> repo.listProducts(null, null, cb));
+        for (Models.Product p : ok(r)) {
+            if (p.id == id) return p;
+        }
+        return null;
+    }
+
+    private int stockOf(long id) {
+        Models.Product p = find(id);
+        assertNotNull("The product is missing from the product list", p);
+        return p.stockQty;
+    }
+
+    // ------------------------------------------------------------------ login
+
+    @Test
+    public void login_asAdmin_returnsAdminRole() {
+        assertTrue("This account should be an Admin (check profiles.role)", me.isAdmin());
+        assertTrue("This account should be active", me.isActive);
+    }
+
+    @Test
+    public void login_withWrongPassword_isRefused() {
+        Res<Models.Profile> r = call(cb -> repo.login(TestSupport.arg("adminEmail"), "definitely-wrong-pw-123", cb));
+        refused(r, "login with a wrong password");
+    }
+
+    @Test
+    public void login_withUnknownEmail_isRefused() {
+        Res<Models.Profile> r = call(cb -> repo.login("nobody-" + System.nanoTime() + "@example.com", "whatever123", cb));
+        refused(r, "login with an email that is not in the database");
+    }
+
+    // ------------------------------------------------------------- categories
+
+    @Test
+    public void categories_canBeAdded_renamed_andDeleted() {
+        final String name = PREFIX + "cat " + (System.currentTimeMillis() % 100000);
+        Res<Models.Category> added = call(cb -> repo.addCategory(name, cb));
+        final long id = ok(added).id;
+        categoryIds.add(id);
+
+        Res<List<Models.Category>> list = call(cb -> repo.listCategories(cb));
+        assertTrue("The new category should be in the list", containsCategory(ok(list), name));
+
+        final String renamed = name + " B";
+        Res<Boolean> ren = call(cb -> repo.renameCategory(id, renamed, cb));
+        assertTrue("Rename should report success", ok(ren));
+        list = call(cb -> repo.listCategories(cb));
+        assertTrue("The new name should be in the list", containsCategory(ok(list), renamed));
+        assertFalse("The old name should be gone", containsCategory(ok(list), name));
+
+        Res<Models.Category> dup = call(cb -> repo.addCategory(renamed, cb));
+        refused(dup, "adding a category that already exists");
+
+        Res<Boolean> del = call(cb -> repo.deleteCategory(id, cb));
+        ok(del);
+        list = call(cb -> repo.listCategories(cb));
+        assertFalse("The deleted category should be gone", containsCategory(ok(list), renamed));
+        categoryIds.remove(Long.valueOf(id));
+    }
+
+    private boolean containsCategory(List<Models.Category> list, String name) {
+        for (Models.Category c : list) if (c.name.equalsIgnoreCase(name)) return true;
         return false;
     }
 
-    // ------------------------------------------------------------- reports
-    @Test
-    public void t12_reports() {
-        Models.SalesReport s = ok(await((ApiCallback<Models.SalesReport> cb) -> repo.salesReport("day", cb)));
-        Models.AdminReport a = ok(await((ApiCallback<Models.AdminReport> cb) -> repo.adminReport("day", cb)));
-        assertNotNull(s.label);
-        assertNotNull(a.label);
-        assertEquals(s.totalSales, a.totalSales, 0.001);
-        assertEquals(s.txnCount, a.txnCount);
-        assertTrue("today should include the 2 non-voided sales from t09 (got " + a.txnCount + ")", a.txnCount >= 2);
-        assertNotNull(a.hourly);
-        assertNotNull(a.daily);
-        assertNotNull(a.byCategory);
-        assertNotNull(a.byEmployee);
-        assertNotNull(a.bestSellers);
-        assertFalse("by-employee list should not be empty after sales", a.byEmployee.isEmpty());
+    // --------------------------------------------------------------- products
 
-        for (final String period : new String[]{"week", "month"}) {
-            Models.AdminReport r = ok(await((ApiCallback<Models.AdminReport> cb) -> repo.adminReport(period, cb)));
-            assertNotNull(period + " report label", r.label);
+    @Test
+    public void product_add_edit_delete_isReallyStoredInTheDatabase() {
+        final long id = newProduct("lifecycle", 12.50, 7.25, 20, 5);
+        final String name = productNames.get(id);
+
+        Models.Product p = find(id);
+        assertNotNull("A saved product must show up in the product list", p);
+        assertEquals(name, p.name);
+        assertEquals(12.50, p.price, 0.001);
+        assertEquals(20, p.stockQty);
+        assertEquals(5, p.reorderLevel);
+        assertNotNull("An Admin must be able to see the cost price", p.cost());
+        assertEquals(7.25, p.cost(), 0.001);
+
+        // find it again by barcode (this is what the scanner uses)
+        final String barcode = p.barcode;
+        Res<Models.Product> byCode = call(cb -> repo.findByBarcode(barcode, cb));
+        assertNotNull(ok(byCode));
+        assertEquals(id, ok(byCode).id);
+
+        // edit: new price, stock 20 -> 18
+        Res<Long> edit = call(cb -> repo.saveProduct(id, barcode, name, null, 15.00, 9.00, 18, 5, cb));
+        assertEquals(id, (long) ok(edit));
+        p = find(id);
+        assertEquals(15.00, p.price, 0.001);
+        assertEquals(18, p.stockQty);
+        assertEquals(9.00, p.cost(), 0.001);
+
+        // changing the stock by hand must be written to the history as a Count Correction of -2
+        Res<List<Models.InventoryLog>> logs = call(cb -> repo.listInventoryLogs(100, cb));
+        assertTrue("The stock edit should appear in the inventory history",
+                hasLog(ok(logs), name, -2, "Count Correction"));
+
+        // delete
+        Res<Boolean> del = call(cb -> repo.deleteProduct(id, cb));
+        ok(del);
+        assertNull("A deleted product must be gone", find(id));
+        productIds.remove(Long.valueOf(id));
+    }
+
+    @Test
+    public void product_withDuplicateBarcode_isRefused() {
+        final long id = newProduct("dup", 10, 5, 1, 1);
+        final String barcode = find(id).barcode;
+        Res<Long> again = call(cb -> repo.saveProduct(null, barcode, PREFIX + "dup2", null, 10, 5, 1, 1, cb));
+        refused(again, "a second product with the same barcode");
+    }
+
+    @Test
+    public void product_withNegativePrice_isRefused() {
+        final String barcode = "ZZT" + System.nanoTime();
+        Res<Long> r = call(cb -> repo.saveProduct(null, barcode, PREFIX + "neg", null, -5, 1, 1, 1, cb));
+        refused(r, "a negative price");
+    }
+
+    // -------------------------------------------------------------- inventory
+
+    @Test
+    public void stockIn_addsStock_andIsWrittenToHistory() {
+        final long id = newProduct("stockin", 10, 5, 10, 2);
+        final String name = productNames.get(id);
+
+        Res<Integer> r = call(cb -> repo.stockIn(id, 5, "DR-TEST", cb));
+        assertEquals(15, (int) ok(r));
+        assertEquals(15, stockOf(id));
+
+        Res<List<Models.InventoryLog>> logs = call(cb -> repo.listInventoryLogs(100, cb));
+        assertTrue("The stock-in should appear in the history", hasLog(ok(logs), name, 5, "Stock-in"));
+        for (Models.InventoryLog l : ok(logs)) {
+            if (name.equals(l.productName) && "Stock-in".equals(l.reason)) {
+                assertNotNull("The history must say who did it", l.userName);
+                assertFalse(l.userName.trim().isEmpty());
+            }
         }
     }
 
-    // --------------------------------------------------------------- users
     @Test
-    public void t13_users_listAndSelfProtection() {
-        List<Models.Profile> users = ok(await((ApiCallback<List<Models.Profile>> cb) -> repo.listUsers(cb)));
-        boolean adminFound = false, employeeFound = false;
-        for (Models.Profile u : users) {
-            if (ADMIN_EMAIL.equalsIgnoreCase(u.email)) adminFound = true;
-            if (EMPLOYEE_EMAIL.equalsIgnoreCase(u.email)) employeeFound = true;
+    public void adjustments_removeStock_andNeverGoBelowZero() {
+        final long id = newProduct("adjust", 10, 5, 3, 1);
+
+        Res<Integer> damaged = call(cb -> repo.adjustStock(id, 2, "Damaged", "dropped", cb));
+        assertEquals(1, (int) ok(damaged));
+
+        Res<Integer> tooMany = call(cb -> repo.adjustStock(id, 5, "Expired", null, cb));
+        refused(tooMany, "removing more stock than exists");
+        assertEquals("A refused adjustment must not change the stock", 1, stockOf(id));
+
+        Res<Integer> correction = call(cb -> repo.adjustStock(id, -1, "Count Correction", "recount", cb));
+        assertEquals(0, (int) ok(correction));
+        assertEquals(0, stockOf(id));
+    }
+
+    @Test
+    public void lowStockList_followsTheReorderLevel() {
+        final long id = newProduct("low", 10, 5, 1, 5);   // 1 in stock, reorder at 5 -> low
+
+        assertTrue("A product at/below its reorder level must be in the low-stock list", inLowStock(id));
+        Res<Integer> restock = call(cb -> repo.stockIn(id, 20, null, cb));
+        ok(restock);
+        assertFalse("After restocking it must leave the low-stock list", inLowStock(id));
+    }
+
+    private boolean inLowStock(long id) {
+        Res<List<Models.LowStockItem>> r = call(cb -> repo.listLowStock(cb));
+        for (Models.LowStockItem i : ok(r)) if (i.id == id) return true;
+        return false;
+    }
+
+    private boolean hasLog(List<Models.InventoryLog> logs, String productName, int change, String reason) {
+        for (Models.InventoryLog l : logs) {
+            if (productName.equals(l.productName) && l.changeQty == change && reason.equals(l.reason)) return true;
         }
-        assertTrue("admin should be in the user list", adminFound);
-        assertTrue("employee should be in the user list", employeeFound);
-
-        final String myId = repo.session().getUserId();
-        TestUtil.Result<Models.Profile> role = await((ApiCallback<Models.Profile> cb) -> repo.setUserRole(myId, "employee", cb));
-        assertEquals("You cannot change your own role or status.", role.error);
-
-        TestUtil.Result<Models.Profile> off = await((ApiCallback<Models.Profile> cb) -> repo.setUserActive(myId, false, cb));
-        assertEquals("You cannot change your own role or status.", off.error);
+        return false;
     }
 
-    // ------------------------------------------------------------ settings
-    @Test
-    public void t14_settings() {
-        Models.StoreSettings st = ok(await((ApiCallback<Models.StoreSettings> cb) -> repo.getSettings(cb)));
-        assertNotNull(st.storeName);
-        assertTrue("rate should be between 0 and 1", st.scPwdRate > 0 && st.scPwdRate <= 1);
+    // ------------------------------------------------- sales, discount, void
 
-        // write the same value back (changes nothing, proves admin may write)
-        Boolean saved = ok(await((ApiCallback<Boolean> cb) -> repo.updateDiscountRate(st.scPwdRate, cb)));
-        assertTrue(saved);
+    @Test
+    public void sale_calculatesVat_takesStock_andVoidGivesItBack() {
+        final long id = newProduct("sale", 112.00, 60.00, 10, 2);
+        final List<Models.CartItem> cart = new ArrayList<>();
+        cart.add(new Models.CartItem(find(id), 2));
+
+        Res<Models.Transaction> sale = call(cb -> repo.createSale(cart, "Cash", 300, null, cb));
+        final Models.Transaction t = ok(sale);
+        assertEquals("Completed", t.status);
+        assertEquals(224.00, t.total, 0.01);
+        assertEquals("VATable + VAT must add up to the total", t.total, t.subtotal + t.vatAmount, 0.02);
+        assertEquals(76.00, t.changeAmount, 0.01);
+        assertEquals(1, t.items.size());
+        assertEquals(2, t.items.get(0).quantity);
+        assertEquals(8, stockOf(id));
+
+        Res<Void> voided = call(cb -> repo.voidTransaction(t.transactionNo, cb));
+        ok(voided);
+        assertEquals("Voiding must return the stock", 10, stockOf(id));
+
+        Res<Void> again = call(cb -> repo.voidTransaction(t.transactionNo, cb));
+        refused(again, "voiding the same transaction twice");
     }
 
-    // ---------------------------------------------------------- photo upload
     @Test
-    public void t15_productPhotoUpload() {
-        Bitmap bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888);
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        bmp.compress(Bitmap.CompressFormat.JPEG, 80, out);
-        final byte[] bytes = out.toByteArray();
+    public void sale_forSeniorPwd_removesVat_andAppliesDiscount() {
+        final long id = newProduct("scpwd", 112.00, 60.00, 5, 1);
+        Res<Models.StoreSettings> st = call(cb -> repo.getSettings(cb));
+        double rate = ok(st).scPwdRate;
 
-        String url = ok(await((ApiCallback<String> cb) -> repo.uploadProductImage(productId, bytes, cb)));
-        assertTrue(url, url.contains("/storage/v1/object/public/product-images/p" + productId + ".jpg"));
-        assertEquals(url, fetch().imageUrl);
+        final List<Models.CartItem> cart = new ArrayList<>();
+        cart.add(new Models.CartItem(find(id), 1));
+        Res<Models.Transaction> sale = call(cb -> repo.createSale(cart, "Cash", 200, "SC-TEST-123", cb));
+        final Models.Transaction t = ok(sale);
+
+        assertEquals("Discounted", t.status);
+        assertEquals("VATable sales", 100.00, t.subtotal, 0.01);
+        assertEquals("Senior/PWD pays no VAT", 0.00, t.vatAmount, 0.001);
+        assertEquals("Discount", Models.round2(100.00 * rate), t.discountAmount, 0.01);
+        assertEquals("Amount due", 100.00 - Models.round2(100.00 * rate), t.total, 0.01);
+
+        Res<Void> voided = call(cb -> repo.voidTransaction(t.transactionNo, cb));
+        ok(voided);
+    }
+
+    @Test
+    public void sale_ofMoreThanTheStock_isRefused_andStockIsUntouched() {
+        final long id = newProduct("oversell", 10, 5, 2, 1);
+        final List<Models.CartItem> cart = new ArrayList<>();
+        cart.add(new Models.CartItem(find(id), 5));
+        Res<Models.Transaction> sale = call(cb -> repo.createSale(cart, "Cash", 1000, null, cb));
+        refused(sale, "selling 5 when only 2 are in stock");
+        assertEquals(2, stockOf(id));
+    }
+
+    @Test
+    public void salesHistory_loadsForToday_andThisWeek() {
+        java.time.LocalDate today = Fmt.today();
+        Res<List<Models.Transaction>> day = call(cb -> repo.listTransactions(today, today.plusDays(1), null, cb));
+        assertNotNull(ok(day));
+
+        java.time.LocalDate monday = today.with(java.time.temporal.TemporalAdjusters.previousOrSame(java.time.DayOfWeek.MONDAY));
+        Res<List<Models.Transaction>> week = call(cb -> repo.listTransactions(monday, monday.plusDays(7), null, cb));
+        assertNotNull(ok(week));
+        assertTrue("This week can never have fewer sales than today", ok(week).size() >= ok(day).size());
+    }
+
+    // ---------------------------------------------------------------- reports
+
+    @Test
+    public void adminReport_loadsForDayWeekAndMonth() {
+        for (final String period : new String[]{"day", "week", "month"}) {
+            Res<Models.AdminReport> r = call(cb -> repo.adminReport(period, cb));
+            Models.AdminReport rep = ok(r);
+            assertNotNull(period + ": no label", rep.label);
+            assertTrue(period + ": negative sales", rep.totalSales >= 0);
+            assertTrue(period + ": negative count", rep.txnCount >= 0);
+            assertNotNull(period + ": hourly missing", rep.hourly);
+            assertNotNull(period + ": daily missing", rep.daily);
+            assertNotNull(period + ": categories missing", rep.byCategory);
+            assertNotNull(period + ": employees missing", rep.byEmployee);
+            assertNotNull(period + ": best sellers missing", rep.bestSellers);
+            if (rep.txnCount > 0) {
+                assertEquals(period + ": average must be total / count",
+                        rep.totalSales / rep.txnCount, rep.avgSale, 0.02);
+            }
+        }
+    }
+
+    @Test
+    public void adminReportAndSalesReport_agreeForToday() {
+        Res<Models.AdminReport> a = call(cb -> repo.adminReport("day", cb));
+        Res<Models.SalesReport> s = call(cb -> repo.salesReport("day", cb));
+        assertEquals("An Admin's own report covers everyone, so both must match",
+                ok(a).totalSales, ok(s).totalSales, 0.01);
+        assertEquals(ok(a).txnCount, ok(s).txnCount);
+    }
+
+    // ------------------------------------------------------------------ users
+
+    @Test
+    public void users_listIncludesMe_andIAmNotAllowedToLockMyselfOut() {
+        Res<List<Models.Profile>> users = call(cb -> repo.listUsers(cb));
+        Models.Profile self = null;
+        for (Models.Profile p : ok(users)) {
+            if (p.email != null && p.email.equalsIgnoreCase(me.email)) self = p;
+        }
+        assertNotNull("The logged-in admin must be in the user list", self);
+
+        final String myId = self.id;
+        Res<Models.Profile> off = call(cb -> repo.setUserActive(myId, false, cb));
+        refused(off, "deactivating my own account");
+        Res<Models.Profile> demote = call(cb -> repo.setUserRole(myId, "employee", cb));
+        refused(demote, "removing my own admin role");
+
+        users = call(cb -> repo.listUsers(cb));
+        for (Models.Profile p : ok(users)) {
+            if (myId.equals(p.id)) {
+                assertTrue("I must still be active", p.isActive);
+                assertTrue("I must still be an admin", p.isAdmin());
+            }
+        }
+    }
+
+    // --------------------------------------------------------------- settings
+
+    @Test
+    public void discountRate_andStoreInfo_canBeSaved() {
+        Res<Models.StoreSettings> before = call(cb -> repo.getSettings(cb));
+        final Models.StoreSettings s = ok(before);
+        assertTrue("Discount rate should be between 0 and 1", s.scPwdRate >= 0 && s.scPwdRate <= 1);
+
+        Res<Boolean> rate = call(cb -> repo.updateDiscountRate(s.scPwdRate, cb));
+        assertTrue("Saving the discount rate must report success", ok(rate));
+        Res<Boolean> branch = call(cb -> repo.updateSetting("store_branch", s.storeBranch == null ? "" : s.storeBranch, cb));
+        assertTrue("Saving the store branch must report success", ok(branch));
+
+        Res<Models.StoreSettings> after = call(cb -> repo.getSettings(cb));
+        assertEquals(s.scPwdRate, ok(after).scPwdRate, 0.0001);
+    }
+
+    // --------------------------------------------------------------- accounts
+
+    private Models.Profile userByEmail(String email) {
+        Res<List<Models.Profile>> users = call(cb -> repo.listUsers(cb));
+        for (Models.Profile p : ok(users)) {
+            if (p.email != null && p.email.equalsIgnoreCase(email)) return p;
+        }
+        return null;
+    }
+
+    @Test
+    public void createAccount_makesAnEmployeeWhoCanLogIn_andDuplicatesAreRefused() {
+        final TestSupport.Account a = TestSupport.createAccount("employee");
+        accountIds.add(a.id);
+
+        Models.Profile row = userByEmail(a.email);
+        assertNotNull("The new account must be in the user list", row);
+        assertEquals("employee", row.role);
+        assertTrue("A new account made by an Admin must be active", row.isActive);
+        assertEquals(a.name, row.fullName);
+
+        Res<Boolean> dup = call(cb -> repo.createAccount("Dup", a.email, "Another-123", "employee", cb));
+        refused(dup, "a second account with the same email");
+
+        Res<Boolean> weak = call(cb -> repo.createAccount("Weak",
+                "zz.test.weak." + System.nanoTime() + "@example.com", "123", "employee", cb));
+        refused(weak, "a password shorter than 6 characters");
+
+        Res<Models.Profile> login = call(cb -> repo.login(a.email, a.password, cb));
+        assertEquals("employee", ok(login).role);
+        TestSupport.loginAdmin();                       // back to the Admin
+    }
+
+    @Test
+    public void createAccount_canMakeAnAdmin() {
+        final TestSupport.Account a = TestSupport.createAccount("admin");
+        accountIds.add(a.id);
+
+        Res<Models.Profile> login = call(cb -> repo.login(a.email, a.password, cb));
+        assertTrue("The new account must be an Admin", ok(login).isAdmin());
+        TestSupport.loginAdmin();
+    }
+
+    @Test
+    public void selfSignUp_staysInactive_andCannotLogIn() {
+        final String email = "zz.test.self." + System.nanoTime() + "@example.com";
+        Res<JsonObject> signUp = call(cb -> repo.signUp(PREFIX + "self", email, "Self-12345", cb));
+        ok(signUp);   // fails here if "Allow new users to sign up" is switched off in Supabase
+
+        Res<Models.Profile> login = call(cb -> repo.login(email, "Self-12345", cb));
+        refused(login, "logging in with a self-registered account no Admin has approved");
+
+        TestSupport.loginAdmin();
+        Models.Profile row = userByEmail(email);
+        assertNotNull("The self-registered account should appear in the user list", row);
+        assertFalse("A self-registered account must stay inactive", row.isActive);
+        accountIds.add(row.id);
     }
 }

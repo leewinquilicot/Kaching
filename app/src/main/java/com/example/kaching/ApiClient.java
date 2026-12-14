@@ -76,7 +76,8 @@ public final class ApiClient {
                 Request.Builder b = orig.newBuilder()
                         .header("apikey", SupabaseConfig.SUPABASE_KEY)
                         .header("Accept", "application/json");
-                boolean isLogin = orig.url().encodedPath().endsWith("/auth/v1/token");
+                String path = orig.url().encodedPath();
+                boolean isLogin = path.endsWith("/auth/v1/token") || path.endsWith("/auth/v1/signup");
                 String token = s.getAccessToken();
                 if (!isLogin && token != null && orig.header("Authorization") == null) {
                     b.header("Authorization", "Bearer " + token);

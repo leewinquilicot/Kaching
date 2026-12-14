@@ -9,6 +9,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.text.InputType;
+import android.util.Patterns;
+import android.widget.EditText;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import androidx.appcompat.app.AlertDialog;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -44,6 +51,9 @@ public class UsersActivity extends AppCompatActivity {
 
         // Populate mock users list
         repo = KaChingRepository.get(this);
+
+        // EVENT: green + button -> create a new account
+        findViewById(R.id.btnAddUser).setOnClickListener(v -> showAddAccountDialog());
 
         // Filter chips setup
         setupFilterChips();
@@ -277,6 +287,104 @@ public class UsersActivity extends AppCompatActivity {
             });
         }
 
+        dialog.show();
+    }
+
+    // ============================================================ ADD ACCOUNT
+
+    /** Admin: create a new Employee or Admin account (saved in Supabase, no dashboard needed). */
+    private void showAddAccountDialog() {
+        float d = getResources().getDisplayMetrics().density;
+        int pad = Math.round(20 * d);
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, Math.round(8 * d), pad, 0);
+
+        final EditText inputName = new EditText(this);
+        inputName.setHint("Full name");
+        inputName.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+        box.addView(inputName);
+
+        final EditText inputEmail = new EditText(this);
+        inputEmail.setHint("Email");
+        inputEmail.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
+        box.addView(inputEmail);
+
+        final EditText inputPassword = new EditText(this);
+        inputPassword.setHint("Password (at least 6 characters)");
+        inputPassword.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        box.addView(inputPassword);
+
+        final RadioGroup roleGroup = new RadioGroup(this);
+        roleGroup.setOrientation(RadioGroup.HORIZONTAL);
+        roleGroup.setPadding(0, Math.round(12 * d), 0, 0);
+        final RadioButton rbEmployee = new RadioButton(this);
+        rbEmployee.setText("Employee");
+        rbEmployee.setId(View.generateViewId());
+        final RadioButton rbAdmin = new RadioButton(this);
+        rbAdmin.setText("Admin");
+        rbAdmin.setId(View.generateViewId());
+        roleGroup.addView(rbEmployee);
+        roleGroup.addView(rbAdmin);
+        rbEmployee.setChecked(true);
+        box.addView(roleGroup);
+
+        final AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle("New account")
+                .setView(box)
+                .setPositiveButton("Create account", null)   // set below so the dialog stays open on mistakes
+                .setNegativeButton("Cancel", null)
+                .create();
+
+        dialog.setOnShowListener(di -> {
+            final Button btnCreate = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            btnCreate.setOnClickListener(v -> {
+                final String name = inputName.getText().toString().trim();
+                final String email = inputEmail.getText().toString().trim();
+                final String password = inputPassword.getText().toString();
+                final String role = rbAdmin.isChecked() ? "admin" : "employee";
+
+                if (name.isEmpty()) {
+                    inputName.setError("Enter the full name");
+                    return;
+                }
+                if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                    inputEmail.setError("Enter a valid email");
+                    return;
+                }
+                if (password.length() < 6) {
+                    inputPassword.setError("At least 6 characters");
+                    return;
+                }
+
+                btnCreate.setEnabled(false);
+                repo.createAccount(name, email, password, role, new ApiCallback<Boolean>() {
+                    @Override
+                    public void onSuccess(Boolean canLoginNow) {
+                        Toast.makeText(UsersActivity.this, "Account created for " + name
+                                + " (" + ("admin".equals(role) ? "Admin" : "Employee") + ")", Toast.LENGTH_LONG).show();
+                        dialog.dismiss();
+                        loadUsers();
+                        if (canLoginNow != null && !canLoginNow) {
+                            new MaterialAlertDialogBuilder(UsersActivity.this)
+                                    .setTitle("One more setting")
+                                    .setMessage("The account was created, but Supabase still wants the email confirmed "
+                                            + "before the first login. In Supabase open Authentication > Sign In / "
+                                            + "Providers > Email and turn OFF \"Confirm email\".")
+                                    .setPositiveButton("OK", null)
+                                    .show();
+                        }
+                    }
+
+                    @Override
+                    public void onError(String message, int status) {
+                        btnCreate.setEnabled(true);
+                        ApiUi.fail(UsersActivity.this, message, status);
+                    }
+                });
+            });
+        });
         dialog.show();
     }
 }

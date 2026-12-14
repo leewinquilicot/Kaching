@@ -114,6 +114,77 @@ public class KaChingRepository {
         });
     }
 
+    // =====================================================================
+    // CREATE ACCOUNTS (Admin)
+    // =====================================================================
+
+    /**
+     * Creates a login in Supabase Auth. The new account starts INACTIVE (nobody can use it until an
+         * Admin runs createAccount / activate_account). Your own login is NOT touched.
+     * The result is Supabase's answer (it contains the new user's id).
+     */
+    public void signUp(String fullName, String email, String password, ApiCallback<JsonObject> cb) {
+        JsonObject data = new JsonObject();
+        data.addProperty("full_name", fullName == null ? "" : fullName.trim());
+        JsonObject b = new JsonObject();
+        b.addProperty("email", email == null ? "" : email.trim());
+        b.addProperty("password", password == null ? "" : password);
+        b.add("data", data);
+        ApiClient.run(api.signUp(b), cb);
+    }
+
+    /**
+     * Admin only: creates a new Employee / Admin account in one step.
+     * role = "employee" | "admin".
+     * The callback value is true when the new person can log in right away, false when Supabase still
+     * requires email confirmation (turn "Confirm email" off in Authentication settings).
+     */
+    public void createAccount(final String fullName, String email, String password, final String role,
+                              final ApiCallback<Boolean> cb) {
+        signUp(fullName, email, password, new ApiCallback<JsonObject>() {
+            @Override
+            public void onSuccess(JsonObject answer) {
+                final String userId = idFromSignUp(answer);
+                final boolean canLoginNow = answer != null && answer.has("access_token");
+                if (userId == null) {
+                    cb.onError("The account could not be created. Please try again.", -1);
+                    return;
+                }
+                JsonObject b = new JsonObject();
+                b.addProperty("p_user_id", userId);
+                b.addProperty("p_full_name", fullName == null ? "" : fullName.trim());
+                b.addProperty("p_role", role);
+                ApiClient.run(api.activateAccount(b), new ApiCallback<ResponseBody>() {
+                    @Override
+                    public void onSuccess(ResponseBody r) {
+                        cb.onSuccess(canLoginNow);
+                    }
+
+                    @Override
+                    public void onError(String message, int status) {
+                        cb.onError(message, status);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                cb.onError(message, status);
+            }
+        });
+    }
+
+    /** The sign-up answer holds the new user's id either at the top or inside "user". */
+    private static String idFromSignUp(JsonObject o) {
+        if (o == null) return null;
+        if (o.has("user") && o.get("user").isJsonObject()) {
+            JsonObject u = o.getAsJsonObject("user");
+            if (u.has("id") && !u.get("id").isJsonNull()) return u.get("id").getAsString();
+        }
+        if (o.has("id") && !o.get("id").isJsonNull()) return o.get("id").getAsString();
+        return null;
+    }
+
     /** Call on app start: re-checks the saved user is still active and has the same role. */
     public void refreshProfile(ApiCallback<Models.Profile> cb) {
         String uid = session.getUserId();

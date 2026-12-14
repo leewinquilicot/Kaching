@@ -1,5 +1,13 @@
+import java.util.Properties                                   // NEW (must be the very first line)
+
 plugins {
     alias(libs.plugins.android.application)
+}
+
+// NEW: test login details are read from local.properties (never pushed to GitHub)
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
 }
 
 android {
@@ -16,6 +24,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunnerArguments["adminEmail"] = localProps.getProperty("test.admin.email", "")        // NEW
+        testInstrumentationRunnerArguments["adminPassword"] = localProps.getProperty("test.admin.password", "")  // NEW
     }
 
     buildTypes {
@@ -28,6 +38,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    // NEW: turns off phone animations while the tests run
+    testOptions {
+        animationsDisabled = true
     }
 }
 
