@@ -14,6 +14,9 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.button.MaterialButton;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Add / edit product (Admin only).
  * In Edit mode: pre-fills fields, updates title/buttons, and provides delete with confirmation.
@@ -44,11 +47,45 @@ public class AddProductActivity extends AppCompatActivity {
         MaterialButton btnSave = findViewById(R.id.btnSave);
         MaterialButton btnDeleteProduct = findViewById(R.id.btnDeleteProduct);
 
-        // Fill the Category dropdown
-        String[] categories = {"Drinks", "Snacks", "Hot Foods", "Frozen", "Household", "Personal Care"};
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_dropdown_item, categories);
+        // Fill the Category dropdown with the REAL categories from Supabase
+        final KaChingRepository repo = KaChingRepository.get(this);
+        final List<Models.Category> categoryList = new ArrayList<>();
+        final List<String> categoryNames = new ArrayList<>();
+        final ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_dropdown_item, categoryNames);
         spinnerCategory.setAdapter(adapter);
+
+        // Which product are we editing? (-1 = adding a new one)
+        final long productId = getIntent().getLongExtra("productId", -1);
+        final String wantedCategory = getIntent().getStringExtra("category");
+
+        repo.listCategories(new ApiCallback<List<Models.Category>>() {
+            @Override
+            public void onSuccess(List<Models.Category> list) {
+                categoryList.clear();
+                categoryNames.clear();
+                if (list != null) {
+                    for (Models.Category c : list) {
+                        categoryList.add(c);
+                        categoryNames.add(c.name);
+                    }
+                }
+                adapter.notifyDataSetChanged();
+                if (wantedCategory != null) {
+                    for (int i = 0; i < categoryNames.size(); i++) {
+                        if (categoryNames.get(i).equalsIgnoreCase(wantedCategory)) {
+                            spinnerCategory.setSelection(i);
+                            break;
+                        }
+                    }
+                }
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                Toast.makeText(AddProductActivity.this, message, Toast.LENGTH_LONG).show();
+            }
+        });
 
         btnBack.setOnClickListener(v -> finish());
 
@@ -76,15 +113,6 @@ public class AddProductActivity extends AppCompatActivity {
             if (cost != null) inputCost.setText(cost);
             if (stock != null) inputStock.setText(stock);
             if (reorder != null) inputReorder.setText(reorder);
-
-            if (cat != null) {
-                for (int i = 0; i < categories.length; i++) {
-                    if (categories[i].equalsIgnoreCase(cat)) {
-                        spinnerCategory.setSelection(i);
-                        break;
-                    }
-                }
-            }
         } else {
             txtTitle.setText("Add product");
             if (btnSave != null) btnSave.setText("Save product");
@@ -121,8 +149,22 @@ public class AddProductActivity extends AppCompatActivity {
                     .setTitle("Delete product?")
                     .setMessage("This removes " + productName + " from the store.")
                     .setPositiveButton("Delete", (dialog, which) -> {
-                        Toast.makeText(this, "Product deleted", Toast.LENGTH_SHORT).show();
-                        finish();
+                        if (productId < 0) {
+                            Toast.makeText(this, "This product is not saved yet.", Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        repo.deleteProduct(productId, new ApiCallback<Boolean>() {
+                            @Override
+                            public void onSuccess(Boolean ok) {
+                                Toast.makeText(AddProductActivity.this, "Product deleted", Toast.LENGTH_SHORT).show();
+                                finish();
+                            }
+
+                            @Override
+                            public void onError(String message, int status) {
+                                Toast.makeText(AddProductActivity.this, message, Toast.LENGTH_LONG).show();
+                            }
+                        });
                     })
                     .setNegativeButton("Cancel", null)
                     .show();
@@ -155,10 +197,47 @@ public class AddProductActivity extends AppCompatActivity {
                     return;
                 }
 
-                String category = spinnerCategory.getSelectedItem().toString();
-                String actionMsg = isEditMode ? "Updated " + inputName.getText() : "Saved " + inputName.getText() + " in " + category;
-                Toast.makeText(this, actionMsg, Toast.LENGTH_SHORT).show();
-                finish();
+                int pos = spinnerCategory.getSelectedItemPosition();
+                Long categoryId = (pos >= 0 && pos < categoryList.size()) ? categoryList.get(pos).id : null;
+
+                final String name = inputName.getText().toString().trim();
+                final String barcode = inputBarcode.getText().toString().trim();
+                final double price;
+                final double cost;
+                final int stock;
+                final int reorder;
+                try {
+                    price = Double.parseDouble(inputPrice.getText().toString().trim());
+                    String c = inputCost.getText().toString().trim();
+                    cost = c.isEmpty() ? 0 : Double.parseDouble(c);
+                    stock = Integer.parseInt(inputStock.getText().toString().trim());
+                    reorder = Integer.parseInt(inputReorder.getText().toString().trim());
+                } catch (NumberFormatException e) {
+                    Toast.makeText(this, "Please check the price, cost, stock and reorder numbers.", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (isEditMode && productId < 0) {
+                    Toast.makeText(this, "Open this screen from the live product list to edit a product.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                // Save to Supabase (insert when productId is null, update otherwise)
+                btnSave.setEnabled(false);
+                repo.saveProduct(isEditMode ? Long.valueOf(productId) : null, barcode, name, categoryId,
+                        price, cost, stock, reorder, new ApiCallback<Long>() {
+                            @Override
+                            public void onSuccess(Long id) {
+                                Toast.makeText(AddProductActivity.this,
+                                        (isEditMode ? "Updated " : "Saved ") + name, Toast.LENGTH_SHORT).show();
+                                finish();
+                            }
+
+                            @Override
+                            public void onError(String message, int status) {
+                                btnSave.setEnabled(true);
+                                Toast.makeText(AddProductActivity.this, message, Toast.LENGTH_LONG).show();
+                            }
+                        });
             });
         }
     }

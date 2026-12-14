@@ -67,47 +67,28 @@ public class LoginActivity extends AppCompatActivity {
             }
             boxError.setVisibility(View.GONE);
 
-            // 2. Determine role from email
-            String fullName;
-            boolean isAdmin;
-            if (email.toLowerCase().startsWith("admin")) {
-                isAdmin = true;
-                fullName = "Carlo Dela Cruz";
-            } else {
-                isAdmin = false;
-                fullName = "Maria Santos";
-            }
+            // 2. Ask Supabase to log in. Role and name come from the database (profiles table).
+            btnLogin.setEnabled(false);
+            KaChingRepository.get(this).login(email, password, new ApiCallback<Models.Profile>() {
+                @Override
+                public void onSuccess(Models.Profile p) {
+                    boolean admin = "admin".equals(p.role);
+                    Session.login(LoginActivity.this, p.email != null ? p.email : email, p.fullName, admin);
 
-            // Persist session state
-            Session.login(this, email, fullName, isAdmin);
+                    // 3. Open the home screen that matches the role
+                    Intent intent = new Intent(LoginActivity.this,
+                            admin ? AdminHomeActivity.class : EmployeeHomeActivity.class);
+                    startActivity(intent);
+                    finish(); // Back button should not return to Login
+                }
 
-            // 3. Open the home screen that matches the role
-            Intent intent;
-            if (Session.isAdmin) {
-                intent = new Intent(LoginActivity.this, AdminHomeActivity.class);
-            } else {
-                intent = new Intent(LoginActivity.this, EmployeeHomeActivity.class);
-            }
-            startActivity(intent);
-            finish(); // Back button should not return to Login
-        });
-        // TEMPORARY TEST - delete before committing
-        final KaChingRepository testRepo = KaChingRepository.get(this);
-        testRepo.login("keizuri04@gmail.com", "2004joakimaguilar", new ApiCallback<Models.Profile>() {
-            @Override public void onSuccess(Models.Profile p) {
-                Log.d("KaChing", "Logged in as " + p.fullName + " (" + p.role + ")");
-                testRepo.listProducts(null, null, new ApiCallback<List<Models.Product>>() {
-                    @Override public void onSuccess(List<Models.Product> list) {
-                        Log.d("KaChing", "Products loaded: " + list.size());
-                    }
-                    @Override public void onError(String message, int status) {
-                        Log.e("KaChing", "Products failed: " + message);
-                    }
-                });
-            }
-            @Override public void onError(String message, int status) {
-                Log.e("KaChing", "Login failed: " + message + " (" + status + ")");
-            }
+                @Override
+                public void onError(String message, int status) {
+                    btnLogin.setEnabled(true);
+                    txtError.setText(message);
+                    boxError.setVisibility(View.VISIBLE);
+                }
+            });
         });
     }
 }

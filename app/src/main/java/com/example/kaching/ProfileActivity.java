@@ -54,7 +54,7 @@ public class ProfileActivity extends AppCompatActivity {
 
         // EVENT: Log out -> clear session and back to Login
         findViewById(R.id.rowLogout).setOnClickListener(v -> {
-            // TODO Supabase: sign out here
+            KaChingRepository.get(this).logout();   // tells Supabase + clears saved tokens
             Session.logout(this);
             Intent intent = new Intent(this, LoginActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
