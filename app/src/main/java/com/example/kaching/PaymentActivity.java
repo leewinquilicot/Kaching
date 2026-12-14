@@ -17,6 +17,8 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.materialswitch.MaterialSwitch;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -31,6 +33,12 @@ public class PaymentActivity extends AppCompatActivity {
     private double total;
     private int itemCount;
     private String itemsText, txnNo;
+    private long[] productIds;
+    private int[] quantities;
+    private String[] names;
+    private double[] unitPrices;
+    private double scRate = 0.20;   // replaced by the value saved in the settings table
+    private KaChingRepository repo;
 
     // Computed here
     private double amountDue, vatable, vat, discount;
@@ -52,9 +60,14 @@ public class PaymentActivity extends AppCompatActivity {
         UiHelper.setOfflineBannerVisible(this, false, R.id.btnConfirm);
 
         // 1. Read the values sent by Checkout (default values are only for testing)
-        total = getIntent().getDoubleExtra("total", 239.00);
-        itemCount = getIntent().getIntExtra("itemCount", 5);
-        itemsText = getIntent().getStringExtra("itemsText");
+        total = getIntent().getDoubleExtra("total", 0);
+        itemCount = getIntent().getIntExtra("itemCount", 0);
+        itemsText = "";
+        productIds = getIntent().getLongArrayExtra("productIds");
+        quantities = getIntent().getIntArrayExtra("quantities");
+        names = getIntent().getStringArrayExtra("names");
+        unitPrices = getIntent().getDoubleArrayExtra("unitPrices");
+        repo = KaChingRepository.get(this);
         txnNo = getIntent().getStringExtra("txnNo");
         if (itemsText == null) itemsText = "";
         if (txnNo == null) txnNo = "KC-00000000-0000";
@@ -120,20 +133,21 @@ public class PaymentActivity extends AppCompatActivity {
         findViewById(R.id.btnConfirm).setOnClickListener(v -> confirmPayment());
 
         computeAmountDue(); // first computation
+        loadDiscountRate();  // then use the SC/PWD rate saved in the database
     }
 
     /** Computes VAT, discount and the amount the customer must pay. */
     private void computeAmountDue() {
-        vatable = total / 1.12;  // price without VAT
+        vatable = Models.round2(total / 1.12);  // price without VAT
 
         if (discountOn) {
             // Senior Citizen / PWD: VAT exempt, then 20% off the VAT-exclusive price
             vat = 0;
-            discount = vatable * 0.20;
-            amountDue = vatable - discount;
-            txtDueNote.setText("VAT exempt · 20% SC/PWD discount applied");
+            discount = Models.round2(vatable * scRate);
+            amountDue = Models.round2(vatable - discount);
+            txtDueNote.setText("VAT exempt · " + Math.round(scRate * 100) + "% SC/PWD discount applied");
         } else {
-            vat = total - vatable;
+            vat = Models.round2(total - vatable);
             discount = 0;
             amountDue = total;
             txtDueNote.setText(itemCount + (itemCount == 1 ? " item" : " items") + " · VAT included");
@@ -219,20 +233,65 @@ public class PaymentActivity extends AppCompatActivity {
             return;
         }
 
-        // TODO Supabase: save the transaction + items here, deduct the stock,
-        // and only open the receipt when the server says it worked.
-        Session.nextTransactionNumber++;
+        if (productIds == null || productIds.length == 0) {
+            Toast.makeText(this, "The cart is empty.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
-        Intent intent = new Intent(this, ReceiptActivity.class);
-        intent.putExtra("txnNo", txnNo);
-        intent.putExtra("itemsText", itemsText);
-        intent.putExtra("vatable", vatable);
-        intent.putExtra("vat", vat);
-        intent.putExtra("discount", discount);
-        intent.putExtra("amountDue", amountDue);
-        intent.putExtra("paid", paid);
-        intent.putExtra("change", paid - amountDue);
-        intent.putExtra("method", method);
-        startActivity(intent);
+        // Rebuild the cart (product id + quantity is all the database needs)
+        List<Models.CartItem> cartItems = new ArrayList<>();
+        for (int i = 0; i < productIds.length; i++) {
+            Models.Product p = new Models.Product();
+            p.id = productIds[i];
+            p.name = names == null ? "" : names[i];
+            p.price = unitPrices == null ? 0 : unitPrices[i];
+            cartItems.add(new Models.CartItem(p, quantities[i]));
+        }
+        String discountId = discountOn ? inputDiscountId.getText().toString().trim() : null;
+
+        // Save the sale in ONE step on the server: totals, stock, receipt number. Then show the receipt.
+        final View btnConfirm = findViewById(R.id.btnConfirm);
+        btnConfirm.setEnabled(false);   // no double charge
+        repo.createSale(cartItems, method, paid, discountId, new ApiCallback<Models.Transaction>() {
+            @Override
+            public void onSuccess(Models.Transaction t) {
+                Intent intent = new Intent(PaymentActivity.this, ReceiptActivity.class);
+                intent.putExtra("txnNo", t.transactionNo);
+                intent.putExtra("createdAt", t.createdAt);
+                intent.putExtra("cashier", t.cashierName);
+                intent.putExtra("itemsText", ReceiptActivity.buildItemsText(t.items));
+                intent.putExtra("vatable", t.subtotal);
+                intent.putExtra("vat", t.vatAmount);
+                intent.putExtra("discount", t.discountAmount);
+                intent.putExtra("amountDue", t.total);
+                intent.putExtra("paid", t.amountPaid);
+                intent.putExtra("change", t.changeAmount);
+                intent.putExtra("method", t.paymentMethod);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                btnConfirm.setEnabled(true);
+                ApiUi.fail(PaymentActivity.this, message, status);
+            }
+        });
+    }
+
+    /** The Admin can change the SC/PWD discount in Profile; use the saved value here. */
+    private void loadDiscountRate() {
+        repo.getSettings(new ApiCallback<Models.StoreSettings>() {
+            @Override
+            public void onSuccess(Models.StoreSettings s) {
+                if (isFinishing()) return;
+                scRate = s.scPwdRate;
+                computeAmountDue();
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                // keep the default 20%; the database uses its own saved rate when it saves the sale anyway
+            }
+        });
     }
 }

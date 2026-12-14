@@ -282,6 +282,9 @@ public class AdminBackendTest {
         Res<Void> voided = call(cb -> repo.voidTransaction(t.transactionNo, cb));
         ok(voided);
         assertEquals("Voiding must return the stock", 10, get(p).stockQty);
+        Res<List<Models.InventoryLog>> afterVoid = call(cb -> repo.listInventoryLogs(100, cb));
+        assertTrue("A void must be written to the inventory history",
+                hasLog(ok(afterVoid), p.name, 2, "Stock-in"));
 
         Res<Void> again = call(cb -> repo.voidTransaction(t.transactionNo, cb));
         refused(again, "voiding the same transaction twice");

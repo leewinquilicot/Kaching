@@ -3,6 +3,7 @@ package com.example.kaching;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.pressImeActionButton;
 import static androidx.test.espresso.action.ViewActions.replaceText;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
@@ -344,6 +345,72 @@ public class AdminUiTest {
             final int deactivated = off;
             eventually(LOAD, () -> onView(withId(R.id.txtSubtitle)).check(matches(
                     withText(total + " accounts \u00b7 " + deactivated + " deactivated"))));
+        }
+    }
+
+
+    // ================================================================= CHECKOUT
+
+    @Test
+    public void checkout_fullSale_isSavedToTheDatabase_andShownOnTheReceipt() {
+        final String stamp = String.valueOf(System.currentTimeMillis() % 1000000);
+        final String name = PREFIX + "Checkout " + stamp;
+        final String barcode = "ZZC" + stamp;
+        barcodesToClean.add(barcode);
+
+        Res<Long> made = call(cb -> repo.saveProduct(null, barcode, name, null, 100.00, 60.00, 5, 1, cb));
+        ok(made);
+
+        Models.Transaction mine = null;
+        try (ActivityScenario<CheckoutActivity> s = ActivityScenario.launch(CheckoutActivity.class)) {
+            // the receipt number in the green bar comes from the database
+            eventually(LOAD, () -> onView(withId(R.id.txtSubtitle)).check(matches(withText(startsWith("KC-")))));
+
+            // type the barcode and press the keyboard's search key -> the product goes into the cart
+            onView(withId(R.id.inputSearch)).perform(replaceText(barcode), pressImeActionButton());
+            eventually(LOAD, () -> onView(withText(name)).check(matches(isDisplayed())));
+            eventually(LOAD, () -> onView(withId(R.id.txtTotal)).check(matches(withText(Session.peso(100.00)))));
+
+            // one more piece -> 2 x 100.00 = 200.00
+            onView(withId(R.id.btnPlus)).perform(click());
+            eventually(LOAD, () -> onView(withId(R.id.txtTotal)).check(matches(withText(Session.peso(200.00)))));
+            onView(withId(R.id.btnCharge)).perform(click());
+
+            // Payment: pay the exact amount in cash
+            eventually(LOAD, () -> onView(withId(R.id.btnExact)).perform(scrollTo(), click()));
+            onView(withId(R.id.btnConfirm)).perform(click());
+
+            // Receipt: shows the number the DATABASE gave
+            eventually(LOAD, () -> onView(withId(R.id.txtTxnNo)).check(matches(withText(startsWith("TXN KC-")))));
+
+            // the database really has the sale, and the stock went down by 2
+            java.time.LocalDate today = Fmt.today();
+            Res<List<Models.Transaction>> txns = call(cb -> repo.listTransactions(today, today.plusDays(1), null, cb));
+            for (Models.Transaction t : ok(txns)) {
+                for (Models.SaleItem i : t.items) {
+                    if (name.equals(i.productName)) mine = t;
+                }
+            }
+            assertNotNull("The sale was not saved in the database", mine);
+            assertEquals(200.00, mine.total, 0.01);
+            assertEquals("Completed", mine.status);
+            Res<Models.Product> after = call(cb -> repo.findByBarcode(barcode, cb));
+            assertEquals("The sale must take 2 pieces out of the stock", 3, ok(after).stockQty);
+        } finally {
+            // void the test sale so it does not count in today's reports
+            if (mine != null) {
+                final String no = mine.transactionNo;
+                Res<Void> voided = call(cb -> repo.voidTransaction(no, cb));
+            }
+        }
+    }
+
+    @Test
+    public void checkout_unknownBarcode_addsNothing() {
+        try (ActivityScenario<CheckoutActivity> s = ActivityScenario.launch(CheckoutActivity.class)) {
+            onView(withId(R.id.inputSearch)).perform(replaceText("0000-no-such-barcode"), pressImeActionButton());
+            // the cart stays empty and the Charge button stays off
+            onView(withId(R.id.txtCartCount)).check(matches(withText("CART \u00b7 0 ITEMS")));
         }
     }
 

@@ -21,6 +21,8 @@ import java.util.List;
 public class InventoryActivity extends AppCompatActivity {
 
     private KaChingRepository repo;
+    private List<Models.LowStockItem> lowStockAll = new ArrayList<>();
+    private String lowStockCategory = null;   // null = all categories
     private View lowStockList;
     private View historyCard;
     private LinearLayout layoutHistoryList;
@@ -62,8 +64,7 @@ public class InventoryActivity extends AppCompatActivity {
         setupFilterChips();
 
         // EVENT: filter icon
-        findViewById(R.id.btnFilter).setOnClickListener(v ->
-                Toast.makeText(this, "Filter by category (coming soon)", Toast.LENGTH_SHORT).show());
+        findViewById(R.id.btnFilter).setOnClickListener(v -> showCategoryFilter());
 
         // Render initial logs
         filterAndRenderLogs();
@@ -122,7 +123,8 @@ public class InventoryActivity extends AppCompatActivity {
             @Override
             public void onSuccess(List<Models.LowStockItem> list) {
                 if (isFinishing()) return;
-                renderLowStock(list == null ? new ArrayList<Models.LowStockItem>() : list);
+                lowStockAll = list == null ? new ArrayList<Models.LowStockItem>() : list;
+                applyLowStockFilter();
             }
 
             @Override
@@ -250,5 +252,42 @@ public class InventoryActivity extends AppCompatActivity {
 
             layoutHistoryList.addView(row);
         }
+    }
+
+    /** Shows only the low-stock items of the chosen category (or all of them). */
+    private void applyLowStockFilter() {
+        List<Models.LowStockItem> shown = new ArrayList<>();
+        for (Models.LowStockItem it : lowStockAll) {
+            if (lowStockCategory == null || lowStockCategory.equalsIgnoreCase(it.categoryName)) shown.add(it);
+        }
+        renderLowStock(shown);
+    }
+
+    /** Filter icon: pick a category from the database. */
+    private void showCategoryFilter() {
+        repo.listCategories(new ApiCallback<List<Models.Category>>() {
+            @Override
+            public void onSuccess(List<Models.Category> list) {
+                if (isFinishing()) return;
+                final List<String> names = new ArrayList<>();
+                names.add("All categories");
+                if (list != null) for (Models.Category c : list) names.add(c.name);
+                new androidx.appcompat.app.AlertDialog.Builder(InventoryActivity.this)
+                        .setTitle("Show low stock for")
+                        .setItems(names.toArray(new String[0]), (dialog, which) -> {
+                            lowStockCategory = which == 0 ? null : names.get(which);
+                            applyLowStockFilter();
+                            Toast.makeText(InventoryActivity.this, "Showing: " + names.get(which),
+                                    Toast.LENGTH_SHORT).show();
+                        })
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(InventoryActivity.this, message, status);
+            }
+        });
     }
 }
