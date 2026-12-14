@@ -3,6 +3,7 @@ package com.example.kaching;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
+import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -11,6 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.List;
 
 /**
  * Login screen.
@@ -87,6 +90,24 @@ public class LoginActivity extends AppCompatActivity {
             }
             startActivity(intent);
             finish(); // Back button should not return to Login
+        });
+        // TEMPORARY TEST - delete before committing
+        final KaChingRepository testRepo = KaChingRepository.get(this);
+        testRepo.login("keizuri04@gmail.com", "2004joakimaguilar", new ApiCallback<Models.Profile>() {
+            @Override public void onSuccess(Models.Profile p) {
+                Log.d("KaChing", "Logged in as " + p.fullName + " (" + p.role + ")");
+                testRepo.listProducts(null, null, new ApiCallback<List<Models.Product>>() {
+                    @Override public void onSuccess(List<Models.Product> list) {
+                        Log.d("KaChing", "Products loaded: " + list.size());
+                    }
+                    @Override public void onError(String message, int status) {
+                        Log.e("KaChing", "Products failed: " + message);
+                    }
+                });
+            }
+            @Override public void onError(String message, int status) {
+                Log.e("KaChing", "Login failed: " + message + " (" + status + ")");
+            }
         });
     }
 }
