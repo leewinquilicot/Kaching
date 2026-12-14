@@ -7,12 +7,17 @@ import static org.junit.Assume.assumeTrue;
 
 import android.content.Context;
 import android.os.SystemClock;
+import android.util.Log;
 
 import androidx.test.core.app.ApplicationProvider;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -24,9 +29,17 @@ import java.util.concurrent.TimeUnit;
  * IMPORTANT: always put the result in a typed variable, e.g.
  *      Res<List<Models.Product>> r = call(cb -> repo.listProducts(null, null, cb));
  * (Java needs the typed variable to know what "cb" is.)
+ *
+ * SPEED: almost all of a test's time is spent waiting for the internet. So these tests
+ *   - log in as the Admin only once (the login is remembered between tests),
+ *   - look products up one by one instead of downloading the whole list,
+ *   - clean up in parallel at the end.
+ * Every call is timed: open Logcat and filter by  KaChingTest  to see how long each one took.
  */
 final class TestSupport {
     private TestSupport() { }
+
+    static final String TAG = "KaChingTest";
 
     /** Everything these tests create starts with this, so it is easy to find and clean up. */
     static final String PREFIX = "ZZ TEST ";
@@ -43,6 +56,7 @@ final class TestSupport {
     }
 
     static <T> Res<T> call(Call<T> c) {
+        final long started = SystemClock.uptimeMillis();
         final Res<T> r = new Res<>();
         final CountDownLatch latch = new CountDownLatch(1);
         c.run(new ApiCallback<T>() {
@@ -66,6 +80,9 @@ final class TestSupport {
         } catch (InterruptedException e) {
             throw new AssertionError(e);
         }
+        long ms = SystemClock.uptimeMillis() - started;
+        String line = "backend call took " + ms + " ms" + (r.ok ? "" : " (refused: HTTP " + r.status + ")");
+        if (ms > 3000) Log.w(TAG, "SLOW " + line); else Log.i(TAG, line);
         return r;
     }
 
@@ -80,6 +97,22 @@ final class TestSupport {
         assertFalse("Expected this to be refused, but it worked: " + what, r.ok);
         assertNotNull("The error message is missing for: " + what, r.error);
         assertFalse("The error message is empty for: " + what, r.error.trim().isEmpty());
+    }
+
+    /** Runs several jobs at the same time (used to clean up quickly). Errors inside a job are ignored. */
+    static void runAll(List<Runnable> jobs) {
+        if (jobs.isEmpty()) return;
+        ExecutorService pool = Executors.newFixedThreadPool(Math.min(4, jobs.size()));
+        List<Future<?>> futures = new ArrayList<>();
+        for (Runnable job : jobs) futures.add(pool.submit(job));
+        pool.shutdown();
+        for (Future<?> f : futures) {
+            try {
+                f.get(120, TimeUnit.SECONDS);
+            } catch (Exception ignored) {
+                // cleanup is best effort
+            }
+        }
     }
 
     // ------------------------------------------------------------ accounts
@@ -101,14 +134,26 @@ final class TestSupport {
         return !arg("adminEmail").isEmpty() && !arg("adminPassword").isEmpty();
     }
 
-    /** Logs in as the test Admin through the real backend. The test is SKIPPED if no login was set up. */
+    private static Models.Profile cachedAdmin;
+
+    /**
+     * Makes sure the test Admin is logged in. The first call logs in over the internet; later calls are
+     * instant because the saved login is reused (it only logs in again if someone else was logged in
+     * in between). The test is SKIPPED if no test login was set up.
+     */
     static Models.Profile loginAdmin() {
         assumeTrue("SKIPPED: add test.admin.email and test.admin.password to local.properties",
                 hasAdminLogin());
+        SessionManager saved = ApiClient.get(ctx()).session();
+        if (cachedAdmin != null && cachedAdmin.id != null
+                && cachedAdmin.id.equals(saved.getUserId()) && saved.getAccessToken() != null) {
+            return cachedAdmin;
+        }
         final String email = arg("adminEmail");
         final String pass = arg("adminPassword");
         Res<Models.Profile> r = call(cb -> repo().login(email, pass, cb));
-        return ok(r);
+        cachedAdmin = ok(r);
+        return cachedAdmin;
     }
 
     // ------------------------------------------------- throw-away accounts
@@ -165,7 +210,7 @@ final class TestSupport {
             } catch (Throwable t) {
                 last = t;
             }
-            SystemClock.sleep(300);
+            SystemClock.sleep(250);
         }
         throw new AssertionError("Still not true after " + (timeoutMs / 1000) + " seconds. Last problem: " + last, last);
     }

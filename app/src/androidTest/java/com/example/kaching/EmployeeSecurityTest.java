@@ -10,8 +10,8 @@ import static org.junit.Assert.assertTrue;
 
 import com.example.kaching.TestSupport.Res;
 
-import org.junit.After;
-import org.junit.Before;
+import org.junit.AfterClass;
+import org.junit.BeforeClass;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -21,32 +21,33 @@ import java.util.List;
 
 /**
  * Proves the DATABASE protects Admin-only things, even if someone bypasses the app.
- * The test Admin creates a temporary Employee account, then the tests log in as that Employee.
+ * The test Admin creates ONE temporary Employee for the whole class, then every test runs as that Employee.
  */
 @RunWith(AndroidJUnit4.class)
 public class EmployeeSecurityTest {
 
-    private KaChingRepository repo;
-    private TestSupport.Account employee;
+    private static KaChingRepository repo;
+    private static TestSupport.Account employee;
 
-    @Before
-    public void setUp() {
+    /** Runs ONCE: the Admin makes one temporary Employee, then we log in as that Employee. */
+    @BeforeClass
+    public static void createEmployeeOnce() {
         repo = TestSupport.repo();
-        TestSupport.loginAdmin();                              // the Admin makes a temporary Employee ...
+        TestSupport.loginAdmin();
         employee = TestSupport.createAccount("employee");
-        Res<Models.Profile> r = call(cb -> repo.login(employee.email, employee.password, cb));   // ... and we become that Employee
+        Res<Models.Profile> r = call(cb -> repo.login(employee.email, employee.password, cb));
         Models.Profile p = ok(r);
         assertEquals("This test account must be an Employee, not an Admin", "employee", p.role);
         assertTrue("The new Employee should be active", p.isActive);
     }
 
-    @After
-    public void tearDown() {
+    /** Runs ONCE at the end: switch the temporary Employee off and log out. */
+    @AfterClass
+    public static void switchEmployeeOff() {
         if (repo == null || employee == null) return;
         repo.logout();
         TestSupport.loginAdmin();
         TestSupport.deactivate(employee.id);
-        repo.logout();
     }
 
     @Test
