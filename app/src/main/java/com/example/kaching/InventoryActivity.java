@@ -7,6 +7,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.content.Intent;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -19,6 +20,7 @@ import java.util.List;
  */
 public class InventoryActivity extends AppCompatActivity {
 
+    private KaChingRepository repo;
     private View lowStockList;
     private View historyCard;
     private LinearLayout layoutHistoryList;
@@ -34,12 +36,12 @@ public class InventoryActivity extends AppCompatActivity {
         UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
 
+        repo = KaChingRepository.get(this);
         lowStockList = findViewById(R.id.lowStockList);
         historyCard = findViewById(R.id.historyCard);
         layoutHistoryList = findViewById(R.id.layoutHistoryList);
 
-        // Populate sample mock movement logs
-        initSampleLogs();
+        // Data is loaded from Supabase in onResume()
 
         // Start on the Low stock tab
         if (historyCard != null) historyCard.setVisibility(View.GONE);
@@ -78,15 +80,100 @@ public class InventoryActivity extends AppCompatActivity {
         }
     }
 
-    private void initSampleLogs() {
-        allLogs.clear();
-        allLogs.add(new InventoryLog("1", "Bottled Water 500ml", 48, "Stock-in", "Maria S.", "2:05 PM"));
-        allLogs.add(new InventoryLog("2", "Siopao Asado", -2, "Damaged", "Paolo R.", "11:40 AM"));
-        allLogs.add(new InventoryLog("3", "Strawberry Yogurt", -1, "Expired", "Paolo R.", "9:15 AM"));
-        allLogs.add(new InventoryLog("4", "Iced Coffee 350ml", 24, "Stock-in", "Maria S.", "Yesterday · 4:30 PM"));
-        allLogs.add(new InventoryLog("5", "Potato Chips 60g", -3, "Count Correction", "Maria S.", "Yesterday · 2:15 PM"));
-        allLogs.add(new InventoryLog("6", "AA Batteries 2pc", 12, "Stock-in", "Juan D.", "Nov 29 · 10:00 AM"));
-        allLogs.add(new InventoryLog("7", "Toothpaste 50g", -1, "Damaged", "Juan D.", "Nov 28 · 3:20 PM"));
+    /** Reload every time we come back (e.g. after saving a stock-in). */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadLowStock();
+        loadLogs();
+    }
+
+    /** History tab: the real movement log from the database. */
+    private void loadLogs() {
+        repo.listInventoryLogs(100, new ApiCallback<List<Models.InventoryLog>>() {
+            @Override
+            public void onSuccess(List<Models.InventoryLog> list) {
+                if (isFinishing()) return;
+                allLogs.clear();
+                if (list != null) {
+                    for (Models.InventoryLog l : list) {
+                        allLogs.add(new InventoryLog(
+                                String.valueOf(l.id),
+                                l.productName == null ? "(deleted product)" : l.productName,
+                                l.changeQty,
+                                l.reason,
+                                l.userName == null ? "Unknown" : l.userName,
+                                l.createdAt == null ? "" : Fmt.dateTime(l.createdAt)));
+                    }
+                }
+                filterAndRenderLogs();
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(InventoryActivity.this, message, status);
+            }
+        });
+    }
+
+    /** Low stock tab: products at or below their reorder level (low_stock_products view). */
+    private void loadLowStock() {
+        repo.listLowStock(new ApiCallback<List<Models.LowStockItem>>() {
+            @Override
+            public void onSuccess(List<Models.LowStockItem> list) {
+                if (isFinishing()) return;
+                renderLowStock(list == null ? new ArrayList<Models.LowStockItem>() : list);
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(InventoryActivity.this, message, status);
+            }
+        });
+    }
+
+    private void renderLowStock(List<Models.LowStockItem> list) {
+        if (!(lowStockList instanceof LinearLayout)) return;
+        LinearLayout box = (LinearLayout) lowStockList;
+        box.removeAllViews();
+
+        int n = list.size();
+        TextView sub = findViewById(R.id.txtSubtitle);
+        if (sub != null) {
+            sub.setText(n + (n == 1 ? " item is" : " items are") + " at or below reorder level");
+        }
+        if (n == 0) {
+            TextView tv = new TextView(this);
+            tv.setText("All items are above their reorder level.");
+            tv.setTextColor(ContextCompat.getColor(this, R.color.muted));
+            tv.setPadding(0, 40, 0, 40);
+            box.addView(tv);
+            return;
+        }
+
+        LayoutInflater inflater = LayoutInflater.from(this);
+        for (Models.LowStockItem it : list) {
+            View row = inflater.inflate(R.layout.item_low_stock, box, false);
+            ((TextView) row.findViewById(R.id.txtLetter)).setText(it.letter());
+            ((TextView) row.findViewById(R.id.txtName)).setText(it.name);
+            ((TextView) row.findViewById(R.id.txtLeft)).setText(it.stockQty + " left");
+            ((TextView) row.findViewById(R.id.txtReorder)).setText("Reorder at " + it.reorderLevel);
+            int pct = it.reorderLevel <= 0 ? 0 : Math.min(100, it.stockQty * 100 / it.reorderLevel);
+            ((android.widget.ProgressBar) row.findViewById(R.id.barLevel)).setProgress(pct);
+
+            // Tap a row -> restock that product
+            row.setOnClickListener(v -> {
+                Intent intent = new Intent(this, StockInActivity.class);
+                intent.putExtra("productId", it.id);
+                intent.putExtra("name", it.name);
+                intent.putExtra("barcode", it.barcode);
+                intent.putExtra("category", it.categoryName);
+                intent.putExtra("stock", it.stockQty);
+                intent.putExtra("reorder", it.reorderLevel);
+                startActivity(intent);
+            });
+            box.addView(row);
+        }
     }
 
     private void setupFilterChips() {

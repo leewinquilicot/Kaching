@@ -12,6 +12,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import android.app.DatePickerDialog;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAdjusters;
+import java.util.Locale;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
@@ -34,6 +41,7 @@ public class SalesHistoryActivity extends AppCompatActivity {
 
     private final List<Transaction> allTransactions = new ArrayList<>();
     private List<Transaction> displayedTransactions = new ArrayList<>();
+    private KaChingRepository repo;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,7 +65,8 @@ public class SalesHistoryActivity extends AppCompatActivity {
         }
 
         // Setup sample mock data
-        initSampleData();
+        repo = KaChingRepository.get(this);
+        loadTransactions(Fmt.today(), Fmt.today().plusDays(1)); // starts on "Today"
 
         // Render list
         renderTransactionsList();
@@ -78,7 +87,7 @@ public class SalesHistoryActivity extends AppCompatActivity {
             });
         }
 
-        // EVENT: date chips (Today / Yesterday / This week / Pick date)
+        // EVENT: date chips (Today / Yesterday / This week / Pick date) -> reload from the database
         TextView[] chips = {
                 findViewById(R.id.chip0), findViewById(R.id.chip1),
                 findViewById(R.id.chip2), findViewById(R.id.chip3)
@@ -86,8 +95,24 @@ public class SalesHistoryActivity extends AppCompatActivity {
         for (int i = 0; i < chips.length; i++) {
             final int index = i;
             chips[i].setOnClickListener(v -> {
-                UiHelper.selectChip(chips, index);
-                Toast.makeText(this, "Showing: " + chips[index].getText(), Toast.LENGTH_SHORT).show();
+                LocalDate today = Fmt.today();
+                if (index == 0) {
+                    UiHelper.selectChip(chips, 0);
+                    loadTransactions(today, today.plusDays(1));
+                } else if (index == 1) {
+                    UiHelper.selectChip(chips, 1);
+                    loadTransactions(today.minusDays(1), today);
+                } else if (index == 2) {
+                    UiHelper.selectChip(chips, 2);
+                    LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                    loadTransactions(monday, monday.plusDays(7));
+                } else {
+                    new DatePickerDialog(this, (picker, year, month, day) -> {
+                        UiHelper.selectChip(chips, 3);
+                        LocalDate picked = LocalDate.of(year, month + 1, day);
+                        loadTransactions(picked, picked.plusDays(1));
+                    }, today.getYear(), today.getMonthValue() - 1, today.getDayOfMonth()).show();
+                }
             });
         }
     }
@@ -126,101 +151,40 @@ public class SalesHistoryActivity extends AppCompatActivity {
         }
     }
 
-    private void initSampleData() {
-        allTransactions.clear();
+    /** Loads the transactions of one date range from Supabase (Admin: everyone's, Employee: own only). */
+    private void loadTransactions(LocalDate from, LocalDate toExclusive) {
+        repo.listTransactions(from, toExclusive, null, new ApiCallback<List<Models.Transaction>>() {
+            @Override
+            public void onSuccess(List<Models.Transaction> list) {
+                if (isFinishing()) return;
+                allTransactions.clear();
+                if (list != null) {
+                    for (Models.Transaction t : list) allTransactions.add(toLocal(t));
+                }
+                filterTransactions(inputSearch == null ? "" : inputSearch.getText().toString());
+            }
 
-        // 1. KC-20261201-0043
-        allTransactions.add(new Transaction(
-                "KC-20261201-0043",
-                "Dec 1, 2026 · 2:31 PM",
-                "Maria Santos",
-                "Cash",
-                "Completed",
-                Arrays.asList(
-                        new TransactionItem("Alaska Evaporated Milk 250ml", 2, 35.00),
-                        new TransactionItem("Great Taste White Coffee 30g", 1, 14.00),
-                        new TransactionItem("Century Tuna Flakes 180g", 1, 55.00),
-                        new TransactionItem("Piattos Cheese 85g", 1, 40.00),
-                        new TransactionItem("San Miguel Pale Pilsen 330ml", 1, 60.00)
-                ),
-                213.39, 25.61, 0.00, 239.00, 250.00, 11.00
-        ));
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(SalesHistoryActivity.this, message, status);
+            }
+        });
+    }
 
-        // 2. KC-20261201-0041
-        allTransactions.add(new Transaction(
-                "KC-20261201-0041",
-                "Dec 1, 2026 · 2:12 PM",
-                "Juan Dela Cruz",
-                "E-wallet",
-                "Completed",
-                List.of(
-                        new TransactionItem("Coca-Cola Original 1.5L", 2, 59.00)
-                ),
-                105.36, 12.64, 0.00, 118.00, 118.00, 0.00
-        ));
-
-        // 3. KC-20261201-0038
-        allTransactions.add(new Transaction(
-                "KC-20261201-0038",
-                "Dec 1, 2026 · 1:47 PM",
-                "Maria Santos",
-                "SC/PWD",
-                "Discounted",
-                Arrays.asList(
-                        new TransactionItem("Lucky Me Instant Noodle 55g", 1, 15.00),
-                        new TransactionItem("Eden Cheese 165g", 2, 75.00),
-                        new TransactionItem("Bear Brand Powdered Milk 330g", 1, 35.00)
-                ),
-                178.57, 0.00, 35.71, 142.86, 150.00, 7.14
-        ));
-
-        // 4. KC-20261201-0035
-        allTransactions.add(new Transaction(
-                "KC-20261201-0035",
-                "Dec 1, 2026 · 1:20 PM",
-                "Juan Dela Cruz",
-                "Cash",
-                "Voided",
-                List.of(
-                        new TransactionItem("Nova Multigrain Chips 78g", 1, 50.00)
-                ),
-                44.64, 5.36, 0.00, 50.00, 50.00, 0.00
-        ));
-
-        // 5. KC-20261201-0031
-        allTransactions.add(new Transaction(
-                "KC-20261201-0031",
-                "Dec 1, 2026 · 12:58 PM",
-                "Maria Santos",
-                "Card",
-                "Completed",
-                Arrays.asList(
-                        new TransactionItem("C2 Green Tea Apple 500ml", 3, 32.00),
-                        new TransactionItem("Datu Puti Soy Sauce 1L", 2, 45.00),
-                        new TransactionItem("Silver Swan Vinegar 1L", 2, 40.00),
-                        new TransactionItem("SkyFlakes Crackers 250g", 2, 60.00),
-                        new TransactionItem("Safeguard Pure White 130g", 1, 55.00),
-                        new TransactionItem("Cream Silk Conditioner 180ml", 1, 45.25)
-                ),
-                434.15, 52.10, 0.00, 486.25, 486.25, 0.00
-        ));
-
-        // 6. KC-20261201-0027
-        allTransactions.add(new Transaction(
-                "KC-20261201-0027",
-                "Dec 1, 2026 · 12:31 PM",
-                "Maria Santos",
-                "Cash",
-                "Completed",
-                Arrays.asList(
-                        new TransactionItem("Nescafe 3in1 Original 28g", 2, 14.00),
-                        new TransactionItem("Milo Chocolate Malt 300g", 1, 115.00),
-                        new TransactionItem("Rebisco Sandwich Crackers", 1, 60.00)
-                ),
-                181.25, 21.75, 0.00, 203.00, 500.00, 297.00
-        ));
-
-        displayedTransactions = new ArrayList<>(allTransactions);
+    /** Database transaction -> the object this screen already knows how to draw. */
+    private Transaction toLocal(Models.Transaction t) {
+        List<TransactionItem> items = new ArrayList<>();
+        if (t.items != null) {
+            for (Models.SaleItem i : t.items) {
+                items.add(new TransactionItem(i.productName, i.quantity, i.unitPrice));
+            }
+        }
+        ZonedDateTime z = Fmt.parse(t.createdAt);
+        String when = z.format(DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)) + " · " + Fmt.time(t.createdAt);
+        return new Transaction(t.transactionNo, when,
+                t.cashierName == null ? "Unknown" : t.cashierName,
+                t.paymentMethod, t.status, items,
+                t.subtotal, t.vatAmount, t.discountAmount, t.total, t.amountPaid, t.changeAmount);
     }
 
     private void filterTransactions(String query) {
@@ -420,19 +384,25 @@ public class SalesHistoryActivity extends AppCompatActivity {
                 .setMessage("Are you sure you want to void transaction " + txn.getTxnNo() + "? This action will mark the transaction as voided.")
                 .setNegativeButton("Cancel", (dialog, which) -> dialog.dismiss())
                 .setPositiveButton("Void Transaction", (dialog, which) -> {
-                    // Perform mock void state update
-                    txn.setStatus("Voided");
+                    repo.voidTransaction(txn.getTxnNo(), new ApiCallback<Void>() {
+                        @Override
+                        public void onSuccess(Void result) {
+                            txn.setStatus("Voided");
+                            Toast.makeText(SalesHistoryActivity.this,
+                                    "Transaction " + txn.getTxnNo() + " has been voided (stock returned)",
+                                    Toast.LENGTH_LONG).show();
+                            styleStatusBadge(txtSheetStatus, "Voided");
+                            btnVoidTransaction.setEnabled(false);
+                            btnVoidTransaction.setText("Transaction Already Voided");
+                            btnVoidTransaction.setAlpha(0.6f);
+                            renderTransactionsList();
+                        }
 
-                    Toast.makeText(this, "Transaction " + txn.getTxnNo() + " has been voided", Toast.LENGTH_LONG).show();
-
-                    // Update BottomSheet UI
-                    styleStatusBadge(txtSheetStatus, "Voided");
-                    btnVoidTransaction.setEnabled(false);
-                    btnVoidTransaction.setText("Transaction Already Voided");
-                    btnVoidTransaction.setAlpha(0.6f);
-
-                    // Refresh Activity list view
-                    renderTransactionsList();
+                        @Override
+                        public void onError(String message, int status) {
+                            ApiUi.fail(SalesHistoryActivity.this, message, status);
+                        }
+                    });
                     dialog.dismiss();
                 })
                 .show();

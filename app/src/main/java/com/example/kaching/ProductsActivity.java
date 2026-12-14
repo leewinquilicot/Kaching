@@ -23,28 +23,28 @@ import androidx.core.content.ContextCompat;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
- * Product list (Admin).
- *  - Search box: a TextWatcher hides rows that don't match while typing
- *  - Category chips: dynamically rendered from local state
- *  - Manage Categories: BottomSheet allowing Admins to view, add, rename, and delete categories
- *  - Tap a row: opens Add/Edit product in Edit Product mode
- *  - Tap orange + button: opens AddProductActivity in Add Product mode
+ * Product list (Admin). Everything comes from Supabase:
+ *  - products and categories are loaded when the screen opens (and every time you come back to it)
+ *  - Search box + category chips filter the loaded list
+ *  - Tap a row: Edit product. Orange + button: Add product.
+ *  - Manage categories: add / rename / delete are saved to the database
  */
 public class ProductsActivity extends AppCompatActivity {
 
+    private KaChingRepository repo;
     private LinearLayout productList;
     private LinearLayout layoutChipsContainer;
     private TextView txtSubtitle;
     private String searchText = "";
-    private String category = "All";
+    private long selectedCategoryId = -1;   // -1 = "All"
 
-    private final List<String> categoryList = new ArrayList<>(Arrays.asList(
-            "Drinks", "Snacks", "Hot Foods", "Frozen", "Household", "Personal Care"
-    ));
+    private final List<Models.Category> categories = new ArrayList<>();
+    private final List<Models.Product> allProducts = new ArrayList<>();
+    private Runnable sheetRefresh;           // refreshes the Manage Categories sheet while it is open
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,13 +52,12 @@ public class ProductsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_products);
         UiHelper.fitSystemBars(this); // keep content below the status bar
         NavHelper.setup(this);
+        repo = KaChingRepository.get(this);
 
         productList = findViewById(R.id.productList);
         layoutChipsContainer = findViewById(R.id.layoutChipsContainer);
         txtSubtitle = findViewById(R.id.txtSubtitle);
-
-        // EVENT: tapping any product row opens the edit screen
-        setupProductClickListeners();
+        productList.removeAllViews(); // remove the design-time sample rows
 
         // EVENT: orange + button -> Add Product mode
         findViewById(R.id.fabAddProduct).setOnClickListener(v -> {
@@ -83,58 +82,156 @@ public class ProductsActivity extends AppCompatActivity {
 
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    searchText = s.toString().toLowerCase();
-                    filterRows();
+                    searchText = s.toString().toLowerCase(Locale.ROOT).trim();
+                    renderProducts();
                 }
 
                 @Override
                 public void afterTextChanged(Editable s) { }
             });
         }
-
-        // Render dynamic category chips
-        renderCategoryChips();
     }
 
-    private void updateSubtitleText() {
+    /** Reload every time we come back (after Add / Edit product). */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadAll();
+    }
+
+    // ===================================================================== LOAD
+
+    private void loadAll() {
+        repo.listCategories(new ApiCallback<List<Models.Category>>() {
+            @Override
+            public void onSuccess(List<Models.Category> list) {
+                if (isFinishing()) return;
+                categories.clear();
+                if (list != null) categories.addAll(list);
+                renderCategoryChips();
+                if (sheetRefresh != null) sheetRefresh.run();
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(ProductsActivity.this, message, status);
+            }
+        });
+
+        repo.listProducts(null, null, new ApiCallback<List<Models.Product>>() {
+            @Override
+            public void onSuccess(List<Models.Product> list) {
+                if (isFinishing()) return;
+                allProducts.clear();
+                if (list != null) allProducts.addAll(list);
+                renderProducts();
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(ProductsActivity.this, message, status);
+            }
+        });
+    }
+
+    // =================================================================== RENDER
+
+    private void renderProducts() {
+        if (productList == null) return;
+        productList.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(this);
+        int shown = 0;
+
+        for (Models.Product p : allProducts) {
+            if (selectedCategoryId != -1
+                    && (p.categoryId == null || p.categoryId.longValue() != selectedCategoryId)) continue;
+            if (!searchText.isEmpty()) {
+                String hay = (p.name + " " + p.barcode + " " + p.categoryName()).toLowerCase(Locale.ROOT);
+                if (!hay.contains(searchText)) continue;
+            }
+            shown++;
+
+            View row = inflater.inflate(R.layout.item_product_row, productList, false);
+            TextView letter = row.findViewById(R.id.txtLetter);
+            TextView stock = row.findViewById(R.id.txtStock);
+            ((TextView) row.findViewById(R.id.txtName)).setText(p.name);
+            ((TextView) row.findViewById(R.id.txtSub)).setText(p.categoryName() + " · " + p.barcode);
+            ((TextView) row.findViewById(R.id.txtPrice)).setText(Fmt.peso(p.price));
+            letter.setText(p.letter());
+            stock.setText(p.stockQty + " in stock");
+            if (p.isLow()) {
+                stock.setTextColor(ContextCompat.getColor(this, R.color.red));
+                letter.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.red_tint));
+                letter.setTextColor(ContextCompat.getColor(this, R.color.red));
+            }
+            row.setOnClickListener(v -> openEdit(p));
+            productList.addView(row);
+        }
+
+        if (shown == 0) {
+            TextView empty = new TextView(this);
+            empty.setText(allProducts.isEmpty() ? "No products yet. Tap + to add one." : "No products match.");
+            empty.setTextColor(ContextCompat.getColor(this, R.color.muted));
+            empty.setPadding(dpToPx(16), dpToPx(20), dpToPx(16), dpToPx(20));
+            productList.addView(empty);
+        }
+        updateSubtitle();
+    }
+
+    private void updateSubtitle() {
         if (txtSubtitle != null) {
-            txtSubtitle.setText("148 items · " + categoryList.size() + " categories");
+            txtSubtitle.setText(allProducts.size() + " items · " + categories.size() + " categories");
         }
     }
+
+    private void openEdit(Models.Product p) {
+        Intent intent = new Intent(this, AddProductActivity.class);
+        intent.putExtra("isEditMode", true);
+        intent.putExtra("productId", p.id);
+        intent.putExtra("name", p.name);
+        intent.putExtra("barcode", p.barcode);
+        intent.putExtra("category", p.categoryName());
+        intent.putExtra("price", String.format(Locale.US, "%.2f", p.price));
+        Double cost = p.cost();
+        intent.putExtra("cost", String.format(Locale.US, "%.2f", cost == null ? 0.0 : cost));
+        intent.putExtra("stock", String.valueOf(p.stockQty));
+        intent.putExtra("reorder", String.valueOf(p.reorderLevel));
+        startActivity(intent);
+    }
+
+    // ============================================================ CATEGORY CHIPS
 
     private void renderCategoryChips() {
         if (layoutChipsContainer == null) return;
         layoutChipsContainer.removeAllViews();
 
-        updateSubtitleText();
+        // if the chosen category was deleted, go back to "All"
+        boolean found = selectedCategoryId == -1;
+        for (Models.Category c : categories) if (c.id == selectedCategoryId) found = true;
+        if (!found) selectedCategoryId = -1;
 
         List<TextView> chipViews = new ArrayList<>();
-
-        // 1. "All" chip
-        TextView chipAll = createChipTextView("All", true);
+        TextView chipAll = createChipTextView("All", selectedCategoryId == -1);
         chipViews.add(chipAll);
         layoutChipsContainer.addView(chipAll);
 
-        // 2. Dynamic Category chips
-        for (String catName : categoryList) {
-            boolean isSelected = catName.equalsIgnoreCase(category);
-            TextView chip = createChipTextView(catName, isSelected);
+        for (Models.Category c : categories) {
+            TextView chip = createChipTextView(c.name, c.id == selectedCategoryId);
             chipViews.add(chip);
             layoutChipsContainer.addView(chip);
         }
 
-        // Bind click listeners for category selection
         TextView[] chipsArray = chipViews.toArray(new TextView[0]);
         for (int i = 0; i < chipsArray.length; i++) {
             final int index = i;
             chipsArray[i].setOnClickListener(v -> {
                 UiHelper.selectChip(chipsArray, index);
-                category = chipsArray[index].getText().toString();
-                filterRows();
+                selectedCategoryId = index == 0 ? -1 : categories.get(index - 1).id;
+                renderProducts();
             });
         }
 
-        // 3. "Manage Categories" button next to filter chips (Only for Admins)
+        // "+ Manage" button next to the chips (Admin only)
         if (Session.isAdmin) {
             TextView btnManage = new TextView(this);
             btnManage.setText("+ Manage");
@@ -147,14 +244,12 @@ public class ProductsActivity extends AppCompatActivity {
             btnManage.setTextColor(ContextCompat.getColor(this, R.color.green_dark));
             btnManage.setClickable(true);
             btnManage.setFocusable(true);
-
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(38));
-            btnManage.setLayoutParams(params);
-
+            btnManage.setLayoutParams(new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(38)));
             btnManage.setOnClickListener(v -> showManageCategoriesBottomSheet());
             layoutChipsContainer.addView(btnManage);
         }
+        updateSubtitle();
     }
 
     private TextView createChipTextView(String text, boolean isSelected) {
@@ -166,11 +261,7 @@ public class ProductsActivity extends AppCompatActivity {
         chip.setPadding(dpToPx(14), 0, dpToPx(14), 0);
         chip.setClickable(true);
         chip.setFocusable(true);
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(38));
-        chip.setLayoutParams(params);
-
+        chip.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dpToPx(38)));
         if (isSelected) {
             chip.setBackgroundResource(R.drawable.bg_chip_on);
             chip.setTextColor(ContextCompat.getColor(this, R.color.white));
@@ -182,13 +273,11 @@ public class ProductsActivity extends AppCompatActivity {
     }
 
     private int dpToPx(int dp) {
-        float density = getResources().getDisplayMetrics().density;
-        return Math.round(dp * density);
+        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
-    /**
-     * Opens Material Bottom Sheet for managing categories (Add, Rename, Delete).
-     */
+    // ====================================================== MANAGE CATEGORIES
+
     private void showManageCategoriesBottomSheet() {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
         View sheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_manage_categories, null);
@@ -201,41 +290,10 @@ public class ProductsActivity extends AppCompatActivity {
 
         if (btnCloseSheet != null) btnCloseSheet.setOnClickListener(v -> dialog.dismiss());
 
-        Runnable populateCategoriesList = new Runnable() {
-            @Override
-            public void run() {
-                if (layoutCategoriesList == null) return;
-                layoutCategoriesList.removeAllViews();
-                LayoutInflater inflater = getLayoutInflater();
+        sheetRefresh = () -> populateCategories(layoutCategoriesList);
+        dialog.setOnDismissListener(d -> sheetRefresh = null);
+        populateCategories(layoutCategoriesList);
 
-                for (int i = 0; i < categoryList.size(); i++) {
-                    final String catName = categoryList.get(i);
-                    final int catIndex = i;
-
-                    View row = inflater.inflate(R.layout.item_category_manage_row, layoutCategoriesList, false);
-                    TextView txtInitial = row.findViewById(R.id.txtCategoryInitial);
-                    TextView txtName = row.findViewById(R.id.txtCategoryName);
-                    ImageButton btnEdit = row.findViewById(R.id.btnEditCategory);
-                    ImageButton btnDelete = row.findViewById(R.id.btnDeleteCategory);
-
-                    String initial = catName.isEmpty() ? "C" : catName.substring(0, 1).toUpperCase();
-                    txtInitial.setText(initial);
-                    txtName.setText(catName);
-
-                    // Edit / Rename Category
-                    btnEdit.setOnClickListener(v -> showRenameCategoryDialog(catIndex, catName, this));
-
-                    // Delete Category
-                    btnDelete.setOnClickListener(v -> showDeleteCategoryDialog(catIndex, catName, this));
-
-                    layoutCategoriesList.addView(row);
-                }
-            }
-        };
-
-        populateCategoriesList.run();
-
-        // Add Category handler
         if (btnAddCategory != null) {
             btnAddCategory.setOnClickListener(v -> {
                 String newCat = inputNewCategory.getText().toString().trim();
@@ -243,29 +301,53 @@ public class ProductsActivity extends AppCompatActivity {
                     inputNewCategory.setError("Enter category name");
                     return;
                 }
-                for (String existing : categoryList) {
-                    if (existing.equalsIgnoreCase(newCat)) {
+                for (Models.Category existing : categories) {
+                    if (existing.name.equalsIgnoreCase(newCat)) {
                         inputNewCategory.setError("Category already exists");
                         return;
                     }
                 }
+                repo.addCategory(newCat, new ApiCallback<Models.Category>() {
+                    @Override
+                    public void onSuccess(Models.Category c) {
+                        Toast.makeText(ProductsActivity.this, "Category '" + newCat + "' added", Toast.LENGTH_SHORT).show();
+                        inputNewCategory.setText("");
+                        loadAll();
+                    }
 
-                categoryList.add(newCat);
-                Toast.makeText(this, "Category '" + newCat + "' added", Toast.LENGTH_SHORT).show();
-                inputNewCategory.setText("");
-
-                populateCategoriesList.run();
-                renderCategoryChips();
+                    @Override
+                    public void onError(String message, int status) {
+                        ApiUi.fail(ProductsActivity.this, message, status);
+                    }
+                });
             });
         }
-
         dialog.show();
     }
 
-    private void showRenameCategoryDialog(int index, String currentName, Runnable refreshListRunnable) {
+    private void populateCategories(LinearLayout list) {
+        if (list == null) return;
+        list.removeAllViews();
+        LayoutInflater inflater = getLayoutInflater();
+        for (Models.Category c : categories) {
+            View row = inflater.inflate(R.layout.item_category_manage_row, list, false);
+            TextView txtInitial = row.findViewById(R.id.txtCategoryInitial);
+            TextView txtName = row.findViewById(R.id.txtCategoryName);
+            ImageButton btnEdit = row.findViewById(R.id.btnEditCategory);
+            ImageButton btnDelete = row.findViewById(R.id.btnDeleteCategory);
+
+            txtInitial.setText(c.name.isEmpty() ? "C" : c.name.substring(0, 1).toUpperCase(Locale.ROOT));
+            txtName.setText(c.name);
+            btnEdit.setOnClickListener(v -> showRenameCategoryDialog(c));
+            btnDelete.setOnClickListener(v -> showDeleteCategoryDialog(c));
+            list.addView(row);
+        }
+    }
+
+    private void showRenameCategoryDialog(Models.Category c) {
         EditText inputRename = new EditText(this);
-        inputRename.setText(currentName);
-        inputRename.setSelection(currentName.length());
+        inputRename.setText(c.name);
+        inputRename.setSelection(c.name.length());
         int padding = dpToPx(16);
 
         LinearLayout container = new LinearLayout(this);
@@ -275,7 +357,7 @@ public class ProductsActivity extends AppCompatActivity {
 
         new AlertDialog.Builder(this)
                 .setTitle("Rename Category")
-                .setMessage("Enter new name for " + currentName)
+                .setMessage("Enter new name for " + c.name)
                 .setView(container)
                 .setPositiveButton("Save", (dialog, which) -> {
                     String newName = inputRename.getText().toString().trim();
@@ -283,145 +365,41 @@ public class ProductsActivity extends AppCompatActivity {
                         Toast.makeText(this, "Category name cannot be empty", Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    categoryList.set(index, newName);
-                    if (category.equalsIgnoreCase(currentName)) {
-                        category = newName;
-                    }
-                    Toast.makeText(this, "Renamed to '" + newName + "'", Toast.LENGTH_SHORT).show();
+                    repo.renameCategory(c.id, newName, new ApiCallback<Boolean>() {
+                        @Override
+                        public void onSuccess(Boolean ok) {
+                            Toast.makeText(ProductsActivity.this, "Renamed to '" + newName + "'", Toast.LENGTH_SHORT).show();
+                            loadAll();
+                        }
 
-                    refreshListRunnable.run();
-                    renderCategoryChips();
-                    filterRows();
+                        @Override
+                        public void onError(String message, int status) {
+                            ApiUi.fail(ProductsActivity.this, message, status);
+                        }
+                    });
                 })
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
-    private void showDeleteCategoryDialog(int index, String catName, Runnable refreshListRunnable) {
+    private void showDeleteCategoryDialog(Models.Category c) {
         new AlertDialog.Builder(this)
                 .setTitle("Delete Category?")
-                .setMessage("Are you sure you want to delete category '" + catName + "'?")
-                .setPositiveButton("Delete", (dialog, which) -> {
-                    if (index < categoryList.size()) {
-                        categoryList.remove(index);
+                .setMessage("Delete '" + c.name + "'? Its products are kept and become Uncategorized.")
+                .setPositiveButton("Delete", (dialog, which) -> repo.deleteCategory(c.id, new ApiCallback<Boolean>() {
+                    @Override
+                    public void onSuccess(Boolean ok) {
+                        Toast.makeText(ProductsActivity.this, "Category '" + c.name + "' deleted", Toast.LENGTH_SHORT).show();
+                        if (selectedCategoryId == c.id) selectedCategoryId = -1;
+                        loadAll();
                     }
-                    if (category.equalsIgnoreCase(catName)) {
-                        category = "All";
-                    }
-                    Toast.makeText(this, "Category '" + catName + "' deleted", Toast.LENGTH_SHORT).show();
 
-                    refreshListRunnable.run();
-                    renderCategoryChips();
-                    filterRows();
-                })
+                    @Override
+                    public void onError(String message, int status) {
+                        ApiUi.fail(ProductsActivity.this, message, status);
+                    }
+                }))
                 .setNegativeButton("Cancel", null)
                 .show();
-    }
-
-    private void setupProductClickListeners() {
-        if (productList == null) return;
-
-        // Mock product datasets corresponding to the XML product rows
-        String[] names = {
-                "Iced Coffee 350ml", "Bottled Water 500ml", "Siopao Asado",
-                "Hotdog Sandwich", "Potato Chips 60g", "Ice Cream Cup", "Toothpaste 50g"
-        };
-        String[] barcodes = {
-                "4801234500456", "4801234500789", "4801234500123",
-                "4801234501014", "4801234502011", "4801234503018", "4801234504015"
-        };
-        String[] categories = {
-                "Drinks", "Drinks", "Hot Foods",
-                "Hot Foods", "Snacks", "Frozen", "Personal Care"
-        };
-        String[] prices = {"65.00", "25.00", "45.00", "59.00", "38.00", "35.00", "49.00"};
-        String[] costs = {"48.50", "18.00", "32.00", "42.00", "27.50", "24.00", "35.00"};
-        String[] stocks = {"42", "8", "4", "18", "55", "26", "31"};
-        String[] reorders = {"12", "15", "10", "10", "20", "15", "10"};
-
-        int count = productList.getChildCount();
-        for (int i = 0; i < count; i++) {
-            final int index = i;
-            View row = productList.getChildAt(i);
-            row.setOnClickListener(v -> {
-                Intent intent = new Intent(this, AddProductActivity.class);
-                intent.putExtra("isEditMode", true);
-
-                if (index < names.length) {
-                    intent.putExtra("name", names[index]);
-                    intent.putExtra("barcode", barcodes[index]);
-                    intent.putExtra("category", categories[index]);
-                    intent.putExtra("price", prices[index]);
-                    intent.putExtra("cost", costs[index]);
-                    intent.putExtra("stock", stocks[index]);
-                    intent.putExtra("reorder", reorders[index]);
-                } else {
-                    // Fallback to reading text directly from the row
-                    extractAndPutExtras(row, intent);
-                }
-
-                startActivity(intent);
-            });
-        }
-    }
-
-    private void extractAndPutExtras(View row, Intent intent) {
-        try {
-            if (row instanceof ViewGroup) {
-                ViewGroup group = (ViewGroup) row;
-                if (group.getChildCount() >= 3) {
-                    ViewGroup middle = (ViewGroup) group.getChildAt(1);
-                    TextView txtName = (TextView) middle.getChildAt(0);
-                    TextView txtSub = (TextView) middle.getChildAt(1);
-
-                    ViewGroup right = (ViewGroup) group.getChildAt(2);
-                    TextView txtPrice = (TextView) right.getChildAt(0);
-                    TextView txtStock = (TextView) right.getChildAt(1);
-
-                    String sub = txtSub.getText().toString();
-                    String cat = sub.contains("·") ? sub.split("·")[0].trim() : "Drinks";
-                    String code = sub.contains("·") ? sub.split("·")[1].trim() : "";
-
-                    String price = txtPrice.getText().toString().replace("₱", "").trim();
-                    String stock = txtStock.getText().toString().replaceAll("[^0-9]", "").trim();
-
-                    intent.putExtra("name", txtName.getText().toString());
-                    intent.putExtra("barcode", code);
-                    intent.putExtra("category", cat);
-                    intent.putExtra("price", price);
-                    intent.putExtra("cost", "0.00");
-                    intent.putExtra("stock", stock);
-                    intent.putExtra("reorder", "10");
-                }
-            }
-        } catch (Exception ignored) { }
-    }
-
-    /** Shows a row only if it matches BOTH the search text and the chosen category. */
-    private void filterRows() {
-        for (int i = 0; i < productList.getChildCount(); i++) {
-            View row = productList.getChildAt(i);
-            String rowText = getAllText(row).toLowerCase(); // name + category + barcode + price
-
-            boolean matchesSearch = rowText.contains(searchText);
-            boolean matchesCategory = category.equals("All") || rowText.contains(category.toLowerCase());
-
-            row.setVisibility(matchesSearch && matchesCategory ? View.VISIBLE : View.GONE);
-        }
-    }
-
-    /** Collects the text of every TextView inside a row. */
-    private String getAllText(View view) {
-        if (view instanceof TextView) {
-            return ((TextView) view).getText().toString() + " ";
-        }
-        StringBuilder text = new StringBuilder();
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                text.append(getAllText(group.getChildAt(i))); // look inside the children too
-            }
-        }
-        return text.toString();
     }
 }

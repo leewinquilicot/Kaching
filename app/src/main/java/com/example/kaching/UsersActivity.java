@@ -24,6 +24,7 @@ import java.util.List;
  */
 public class UsersActivity extends AppCompatActivity {
 
+    private KaChingRepository repo;
     private LinearLayout layoutUsersList;
     private TextView txtSubtitle;
 
@@ -42,7 +43,7 @@ public class UsersActivity extends AppCompatActivity {
         txtSubtitle = findViewById(R.id.txtSubtitle);
 
         // Populate mock users list
-        initSampleUsers();
+        repo = KaChingRepository.get(this);
 
         // Filter chips setup
         setupFilterChips();
@@ -51,13 +52,35 @@ public class UsersActivity extends AppCompatActivity {
         filterAndRenderUsers();
     }
 
-    private void initSampleUsers() {
-        allUsers.clear();
-        allUsers.add(new UserAccount("1", "Maria Santos", "maria@kaching.store", "MS", "Employee", true));
-        allUsers.add(new UserAccount("2", "Paolo Reyes", "paolo@kaching.store", "PR", "Employee", true));
-        allUsers.add(new UserAccount("3", "Jenny Lim", "jenny@kaching.store", "JL", "Employee", true));
-        allUsers.add(new UserAccount("4", "Carlo Dela Cruz", "carlo@kaching.store", "CD", "Admin", true));
-        allUsers.add(new UserAccount("5", "Ben Torres", "ben@kaching.store", "BT", "Employee", false));
+    /** Reload every time we come back. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadUsers();
+    }
+
+    /** All accounts come from the profiles table (Admin can read everyone). */
+    private void loadUsers() {
+        repo.listUsers(new ApiCallback<List<Models.Profile>>() {
+            @Override
+            public void onSuccess(List<Models.Profile> list) {
+                if (isFinishing()) return;
+                allUsers.clear();
+                if (list != null) {
+                    for (Models.Profile p : list) {
+                        String name = (p.fullName == null || p.fullName.trim().isEmpty()) ? p.email : p.fullName;
+                        allUsers.add(new UserAccount(p.id, name, p.email == null ? "" : p.email,
+                                p.initials(), p.isAdmin() ? "Admin" : "Employee", p.isActive));
+                    }
+                }
+                filterAndRenderUsers();
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(UsersActivity.this, message, status);
+            }
+        });
     }
 
     private void setupFilterChips() {
@@ -126,13 +149,23 @@ public class UsersActivity extends AppCompatActivity {
 
             switchStatus.setOnCheckedChangeListener(null);
             switchStatus.setChecked(user.isActive());
-            switchStatus.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                user.setActive(isChecked);
-                row.setAlpha(isChecked ? 1f : 0.6f);
-                String statusMsg = isChecked ? "activated" : "deactivated";
-                Toast.makeText(this, user.getName() + " " + statusMsg, Toast.LENGTH_SHORT).show();
-                filterAndRenderUsers();
-            });
+            switchStatus.setOnCheckedChangeListener((buttonView, isChecked) ->
+                    repo.setUserActive(user.getId(), isChecked, new ApiCallback<Models.Profile>() {
+                        @Override
+                        public void onSuccess(Models.Profile p) {
+                            user.setActive(isChecked);
+                            Toast.makeText(UsersActivity.this,
+                                    user.getName() + (isChecked ? " activated" : " deactivated"),
+                                    Toast.LENGTH_SHORT).show();
+                            filterAndRenderUsers();
+                        }
+
+                        @Override
+                        public void onError(String message, int status) {
+                            ApiUi.fail(UsersActivity.this, message, status);
+                            loadUsers(); // put the switch back to what the database says
+                        }
+                    }));
 
             // Tapping row opens bottom sheet to manage role and status
             row.setOnClickListener(v -> showManageUserBottomSheet(user));
@@ -211,14 +244,36 @@ public class UsersActivity extends AppCompatActivity {
 
         if (btnSaveUser != null) {
             btnSaveUser.setOnClickListener(v -> {
-                boolean activeState = switchSheetStatus != null && switchSheetStatus.isChecked();
-                user.setRole(selectedRole[0]);
-                user.setActive(activeState);
+                final boolean activeState = switchSheetStatus != null && switchSheetStatus.isChecked();
+                final String newRole = "Admin".equalsIgnoreCase(selectedRole[0]) ? "admin" : "employee";
+                btnSaveUser.setEnabled(false);
+                repo.setUserRole(user.getId(), newRole, new ApiCallback<Models.Profile>() {
+                    @Override
+                    public void onSuccess(Models.Profile p1) {
+                        repo.setUserActive(user.getId(), activeState, new ApiCallback<Models.Profile>() {
+                            @Override
+                            public void onSuccess(Models.Profile p2) {
+                                Toast.makeText(UsersActivity.this, "Updated " + user.getName()
+                                        + " (" + ("admin".equals(newRole) ? "Admin" : "Employee") + ", "
+                                        + (activeState ? "Active" : "Deactivated") + ")", Toast.LENGTH_SHORT).show();
+                                dialog.dismiss();
+                                loadUsers();
+                            }
 
-                Toast.makeText(this, "Updated " + user.getName() + " (" + user.getRole() + ", " + (user.isActive() ? "Active" : "Deactivated") + ")", Toast.LENGTH_SHORT).show();
+                            @Override
+                            public void onError(String message, int status) {
+                                btnSaveUser.setEnabled(true);
+                                ApiUi.fail(UsersActivity.this, message, status);
+                            }
+                        });
+                    }
 
-                filterAndRenderUsers();
-                dialog.dismiss();
+                    @Override
+                    public void onError(String message, int status) {
+                        btnSaveUser.setEnabled(true);
+                        ApiUi.fail(UsersActivity.this, message, status);
+                    }
+                });
             });
         }
 

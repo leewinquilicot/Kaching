@@ -208,6 +208,14 @@ public class KaChingRepository {
                 map(cb, (List<Models.Category> l) -> (l == null || l.isEmpty()) ? null : l.get(0)));
     }
 
+    /** Admin only. Renames a category. */
+    public void renameCategory(long categoryId, String newName, ApiCallback<Boolean> cb) {
+        JsonObject b = new JsonObject();
+        b.addProperty("category_name", newName == null ? "" : newName.trim());
+        ApiClient.run(api.updateCategories(q("id", "eq." + categoryId), b),
+                map(cb, (List<Models.Category> l) -> l != null && !l.isEmpty()));
+    }
+
     /** Admin only. Products in that category become "Uncategorized". */
     public void deleteCategory(long categoryId, ApiCallback<Boolean> cb) {
         ApiClient.run(api.deleteCategories(q("id", "eq." + categoryId)),

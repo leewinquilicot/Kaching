@@ -150,7 +150,7 @@
                         android:background="@drawable/bg_round"
                         android:backgroundTint="@color/blue_tint"
                         android:gravity="center"
-                        android:text="B"
+                        android:id="@+id/txtProductLetter" android:text="B"
                         android:textColor="@color/blue_text"
                         android:textSize="20sp"
                         android:fontFamily="sans-serif-black"
@@ -184,7 +184,7 @@
                         style="@style/Text.Badge"
                         android:backgroundTint="@color/red_tint"
                         android:textColor="@color/red"
-                        android:text="Low" />
+                        android:id="@+id/txtLowBadge" android:text="Low" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -428,7 +428,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 style="@style/Text.Muted"
-                android:text="Logged as Maria S. in inventory history"
+                android:id="@+id/txtLoggedAs" android:text="Logged as Maria S. in inventory history"
                 android:gravity="center" />
         </LinearLayout>
     </ScrollView>

@@ -56,6 +56,10 @@ public interface SupabaseApi {
     @DELETE("rest/v1/categories")
     Call<List<Models.Category>> deleteCategories(@QueryMap Map<String, String> query);
 
+    @Headers("Prefer: return=representation")
+    @PATCH("rest/v1/categories")
+    Call<List<Models.Category>> updateCategories(@QueryMap Map<String, String> query, @Body JsonObject body);
+
     // ============================================================== PRODUCTS
     @GET("rest/v1/products")
     Call<List<Models.Product>> getProducts(@QueryMap Map<String, String> query);
