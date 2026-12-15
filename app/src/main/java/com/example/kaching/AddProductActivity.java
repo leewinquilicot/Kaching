@@ -2,14 +2,17 @@ package com.example.kaching;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -32,15 +35,13 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Add / edit product (Admin only).
- */
 public class AddProductActivity extends AppCompatActivity {
 
     private boolean isEditMode = false;
 
     private EditText inputBarcode;
     private View btnAddPhoto;
+    private ImageView previewImageView;
 
     private File pendingPhotoFile;
     private Uri pendingPhotoUri;
@@ -130,6 +131,21 @@ public class AddProductActivity extends AppCompatActivity {
             if (cost != null) inputCost.setText(cost);
             if (stock != null) inputStock.setText(stock);
             if (reorder != null) inputReorder.setText(reorder);
+
+            if (productId > 0) {
+                repo.getProduct(productId, new ApiCallback<Models.Product>() {
+                    @Override
+                    public void onSuccess(Models.Product p) {
+                        if (p != null && p.imageUrl != null && !p.imageUrl.trim().isEmpty()) {
+                            ImageView iv = ensurePreviewView();
+                            if (iv != null) ImageLoader.load(iv, p.imageUrl);
+                        }
+                    }
+
+                    @Override
+                    public void onError(String message, int status) { }
+                });
+            }
         } else {
             txtTitle.setText("Add product");
             if (btnSave != null) btnSave.setText("Save product");
@@ -153,9 +169,10 @@ public class AddProductActivity extends AppCompatActivity {
                             Toast.makeText(this, "Could not read the photo.", Toast.LENGTH_LONG).show();
                             return;
                         }
-                        if (btnAddPhoto instanceof ImageButton) {
-                            ((ImageButton) btnAddPhoto).setImageBitmap(
-                                    BitmapFactory.decodeFile(pendingPhotoFile.getAbsolutePath()));
+                        Bitmap bmp = BitmapFactory.decodeFile(pendingPhotoFile.getAbsolutePath());
+                        ImageView iv = ensurePreviewView();
+                        if (iv != null && bmp != null) {
+                            iv.setImageBitmap(bmp);
                         }
                         Toast.makeText(this,
                                 "Photo ready. It will upload when you save.",
@@ -333,6 +350,30 @@ public class AddProductActivity extends AppCompatActivity {
                         });
             });
         }
+    }
+
+    private ImageView ensurePreviewView() {
+        if (previewImageView != null) return previewImageView;
+        if (btnAddPhoto instanceof ImageButton) {
+            previewImageView = (ImageButton) btnAddPhoto;
+            return previewImageView;
+        }
+        if (btnAddPhoto instanceof ImageView) {
+            previewImageView = (ImageView) btnAddPhoto;
+            return previewImageView;
+        }
+        if (btnAddPhoto instanceof ViewGroup) {
+            ViewGroup vg = (ViewGroup) btnAddPhoto;
+            ImageView iv = new ImageView(this);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            iv.setLayoutParams(new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT));
+            vg.addView(iv);
+            previewImageView = iv;
+            return previewImageView;
+        }
+        return null;
     }
 
     private void launchCamera() {

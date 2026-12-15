@@ -24,9 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Checkout / cart screen. Camera button opens ZXing barcode scanner.
- */
 public class CheckoutActivity extends AppCompatActivity {
 
     private static final int[] TILE_BG = {
@@ -256,6 +253,7 @@ public class CheckoutActivity extends AppCompatActivity {
             txtLetter.setBackgroundTintList(ColorStateList.valueOf(
                     ContextCompat.getColor(this, TILE_BG[i % TILE_BG.length])));
             txtLetter.setTextColor(ContextCompat.getColor(this, TILE_TEXT[i % TILE_TEXT.length]));
+            ImageLoader.bind(txtLetter, item.product.imageUrl);
             txtName.setText(item.product.name);
             txtUnitPrice.setText(Session.peso(item.product.price) + " each");
             txtLineTotal.setText(Session.peso(lineTotal));

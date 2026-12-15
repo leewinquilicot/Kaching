@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** this is Models.java, All the data classes the app receives from Supabase. */
 public final class Models {
     private Models() {}
 
@@ -34,13 +33,12 @@ public final class Models {
         @SerializedName("id")         public String id;
         @SerializedName("full_name")  public String fullName;
         @SerializedName("email")      public String email;
-        @SerializedName("role")       public String role;        // "admin" | "employee"
+        @SerializedName("role")       public String role;
         @SerializedName("is_active")  public boolean isActive;
         @SerializedName("created_at") public String createdAt;
 
         public boolean isAdmin() { return "admin".equals(role); }
 
-        /** "Maria Santos" -> "MS" */
         public String initials() {
             if (fullName == null || fullName.trim().isEmpty()) return "?";
             String[] parts = fullName.trim().split("\\s+");
@@ -66,18 +64,17 @@ public final class Models {
         @SerializedName("barcode")       public String barcode;
         @SerializedName("name")          public String name;
         @SerializedName("category_id")   public Long categoryId;
-        @SerializedName("price")         public double price;          // VAT-inclusive
+        @SerializedName("price")         public double price;
         @SerializedName("stock_qty")     public int stockQty;
         @SerializedName("reorder_level") public int reorderLevel;
         @SerializedName("image_url")     public String imageUrl;
-        @SerializedName("categories")    public CategoryRef category;  // joined
-        @SerializedName("product_costs") public JsonElement costRaw;   // joined (Admin only)
+        @SerializedName("categories")    public CategoryRef category;
+        @SerializedName("product_costs") public JsonElement costRaw;
 
         public String categoryName() { return category == null || category.name == null ? "Uncategorized" : category.name; }
         public boolean isLow()       { return stockQty <= reorderLevel; }
         public String letter()       { return name == null || name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT); }
 
-        /** Cost price. Returns null for Employees (the database hides it from them). */
         public Double cost() {
             if (costRaw == null || costRaw.isJsonNull()) return null;
             JsonObject o = null;
@@ -93,7 +90,6 @@ public final class Models {
     }
 
     // ------------------------------------------------------------------- CART
-    /** Lives only on the phone while the cashier is ringing up a sale. */
     public static class CartItem {
         public Product product;
         public int qty;
@@ -106,13 +102,12 @@ public final class Models {
         public double lineTotal() { return round2(product.price * qty); }
     }
 
-    /** Amounts shown on the cart / payment screens (mirrors the database math). */
     public static class Totals {
-        public double total;     // sum of line totals (VAT-inclusive)
-        public double vatable;   // VATable sales
-        public double vat;       // 12% VAT (0 when SC/PWD)
-        public double discount;  // SC/PWD discount
-        public double due;       // what the customer must pay
+        public double total;
+        public double vatable;
+        public double vat;
+        public double discount;
+        public double due;
     }
 
     // ----------------------------------------------------------- TRANSACTIONS
@@ -132,20 +127,19 @@ public final class Models {
         @SerializedName("employee_id")     public String employeeId;
         @SerializedName("cashier_name")    public String cashierName;
         @SerializedName("created_at")      public String createdAt;
-        @SerializedName("subtotal")        public double subtotal;        // VATable sales
+        @SerializedName("subtotal")        public double subtotal;
         @SerializedName("vat_amount")      public double vatAmount;
         @SerializedName("discount_amount") public double discountAmount;
         @SerializedName("total")           public double total;
         @SerializedName("amount_paid")     public double amountPaid;
         @SerializedName("change_amount")   public double changeAmount;
-        @SerializedName("payment_method")  public String paymentMethod;   // Cash | E-wallet | Card
-        @SerializedName("status")          public String status;          // Completed | Discounted | Voided
+        @SerializedName("payment_method")  public String paymentMethod;
+        @SerializedName("status")          public String status;
         @SerializedName("transaction_items") public List<SaleItem> items = new ArrayList<>();
 
         public boolean isVoided()     { return "Voided".equals(status); }
         public boolean isDiscounted() { return "Discounted".equals(status); }
 
-        /** Total pieces sold (the "5 items" label). */
         public int itemCount() {
             int n = 0;
             if (items != null) for (SaleItem i : items) n += i.quantity;
@@ -162,6 +156,7 @@ public final class Models {
         @SerializedName("price")         public double price;
         @SerializedName("stock_qty")     public int stockQty;
         @SerializedName("reorder_level") public int reorderLevel;
+        @SerializedName("image_url")     public String imageUrl;   // NEW
 
         public String letter() { return name == null || name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT); }
     }
@@ -170,8 +165,8 @@ public final class Models {
         @SerializedName("id")           public long id;
         @SerializedName("product_id")   public Long productId;
         @SerializedName("product_name") public String productName;
-        @SerializedName("change_qty")   public int changeQty;     // + stock-in, - removed
-        @SerializedName("reason")       public String reason;     // Stock-in | Damaged | Expired | Count Correction
+        @SerializedName("change_qty")   public int changeQty;
+        @SerializedName("reason")       public String reason;
         @SerializedName("note")         public String note;
         @SerializedName("user_name")    public String userName;
         @SerializedName("created_at")   public String createdAt;
@@ -185,12 +180,12 @@ public final class Models {
     }
 
     public static class HourPoint {
-        @SerializedName("hour")  public int hour;      // 0-23
+        @SerializedName("hour")  public int hour;
         @SerializedName("total") public double total;
     }
 
     public static class DayPoint {
-        @SerializedName("day")   public String day;    // "2026-11-23"
+        @SerializedName("day")   public String day;
         @SerializedName("total") public double total;
     }
 
@@ -199,7 +194,6 @@ public final class Models {
         @SerializedName("total") public double total;
     }
 
-    /** Result of sales_report(): simple numbers (works for Employees too - own sales only). */
     public static class SalesReport {
         @SerializedName("label")        public String label;
         @SerializedName("total_sales")  public double totalSales;
@@ -208,14 +202,13 @@ public final class Models {
         @SerializedName("best_sellers") public List<BestSeller> bestSellers = new ArrayList<>();
     }
 
-    /** Result of admin_report(): everything for the Admin Home and Reports screens. */
     public static class AdminReport {
         @SerializedName("label")            public String label;
         @SerializedName("total_sales")      public double totalSales;
         @SerializedName("txn_count")        public int txnCount;
         @SerializedName("avg_sale")         public double avgSale;
         @SerializedName("prev_total_sales") public double prevTotalSales;
-        @SerializedName("change_pct")       public Double changePct;     // null when there is no previous data
+        @SerializedName("change_pct")       public Double changePct;
         @SerializedName("hourly")           public List<HourPoint> hourly = new ArrayList<>();
         @SerializedName("daily")            public List<DayPoint> daily = new ArrayList<>();
         @SerializedName("by_category")      public List<NamePoint> byCategory = new ArrayList<>();

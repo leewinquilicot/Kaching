@@ -35,15 +35,17 @@ public class EmployeeHomeActivity extends AppCompatActivity {
         double price;
         int stock;
         int reorderLevel;
+        String imageUrl;
 
         PriceCheckProduct(String name, String barcode, String category,
-                          double price, int stock, int reorderLevel) {
+                          double price, int stock, int reorderLevel, String imageUrl) {
             this.name = name;
             this.barcode = barcode;
             this.category = category;
             this.price = price;
             this.stock = stock;
             this.reorderLevel = reorderLevel;
+            this.imageUrl = imageUrl;
         }
     }
 
@@ -151,6 +153,7 @@ public class EmployeeHomeActivity extends AppCompatActivity {
                     TextView letter = row.findViewById(R.id.txtLetter);
                     letter.setText(it.letter());
                     styleInitialBadge(letter, it.categoryName);
+                    ImageLoader.bind(letter, it.imageUrl);
                     ((TextView) row.findViewById(R.id.txtName)).setText(it.name);
                     ((TextView) row.findViewById(R.id.txtLeft)).setText(
                             it.stockQty + " left · reorder at " + it.reorderLevel);
@@ -209,6 +212,7 @@ public class EmployeeHomeActivity extends AppCompatActivity {
                 txtInitial.setText(p.name.isEmpty() ? "P"
                         : p.name.substring(0, 1).toUpperCase(Locale.ROOT));
                 styleInitialBadge(txtInitial, p.category);
+                ImageLoader.bind(txtInitial, p.imageUrl);
                 txtName.setText(p.name);
                 txtMeta.setText(p.category + " · " + p.barcode);
                 txtPrice.setText(Session.peso(p.price));
@@ -247,7 +251,7 @@ public class EmployeeHomeActivity extends AppCompatActivity {
                 if (list != null) {
                     for (Models.Product p : list) {
                         all.add(new PriceCheckProduct(p.name, p.barcode, p.categoryName(),
-                                p.price, p.stockQty, p.reorderLevel));
+                                p.price, p.stockQty, p.reorderLevel, p.imageUrl));
                     }
                 }
                 applyFilter.run();

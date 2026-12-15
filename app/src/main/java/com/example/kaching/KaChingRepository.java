@@ -19,9 +19,6 @@ import retrofit2.Call;
 import retrofit2.Callback;
 import retrofit2.Response;
 
-/**
- * THE ONLY CLASS YOUR SCREENS NEED TO TALK TO.
- */
 public class KaChingRepository {
 
     private static volatile KaChingRepository instance;
@@ -49,7 +46,6 @@ public class KaChingRepository {
 
     public SessionManager session() { return session; }
 
-    // ------------------------------------------------------------ small helpers
     private static Map<String, String> q(String... keyValues) {
         Map<String, String> m = new LinkedHashMap<>();
         for (int i = 0; i + 1 < keyValues.length; i += 2) m.put(keyValues[i], keyValues[i + 1]);
@@ -67,7 +63,6 @@ public class KaChingRepository {
         return s == null ? "" : s.trim().replaceAll("[,()*%\\\\]", " ");
     }
 
-    /** Normalizes a role string to exactly "admin" or "employee". */
     private static String normalizeRole(String role) {
         if (role == null) return "employee";
         String r = role.trim().toLowerCase(Locale.ROOT);
@@ -295,6 +290,11 @@ public class KaChingRepository {
         ApiClient.run(api.getProducts(query), cb);
     }
 
+    public void getProduct(long productId, ApiCallback<Models.Product> cb) {
+        ApiClient.run(api.getProducts(q("select", PRODUCT_SELECT, "id", "eq." + productId, "limit", "1")),
+                map(cb, (List<Models.Product> l) -> (l == null || l.isEmpty()) ? null : l.get(0)));
+    }
+
     public void findByBarcode(String barcode, ApiCallback<Models.Product> cb) {
         ApiClient.run(api.getProducts(q("select", PRODUCT_SELECT, "barcode", "eq." + clean(barcode), "limit", "1")),
                 map(cb, (List<Models.Product> l) -> (l == null || l.isEmpty()) ? null : l.get(0)));
@@ -415,7 +415,6 @@ public class KaChingRepository {
         ApiClient.run(api.voidTransaction(b), map(cb, (ResponseBody rb) -> (Void) null));
     }
 
-    /** Exports current user's sales (Admin gets everyone's) for the date range. */
     public void exportMySales(LocalDate from, LocalDate toExclusive,
                               ApiCallback<List<Models.Transaction>> cb) {
         JsonObject b = new JsonObject();

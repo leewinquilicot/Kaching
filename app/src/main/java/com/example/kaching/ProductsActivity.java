@@ -27,11 +27,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Product list (Admin). Everything comes from Supabase:
- *  - products and categories are loaded when the screen opens (and every time you come back to it)
- *  - Search box + category chips filter the loaded list
- *  - Tap a row: Edit product. Orange + button: Add product.
- *  - Manage categories: add / rename / delete are saved to the database
+ * Product list (Admin).
+ * Product photos (image_url) are shown via ImageLoader when present;
+ * products without a photo keep their letter badge.
  */
 public class ProductsActivity extends AppCompatActivity {
 
@@ -50,7 +48,7 @@ public class ProductsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_products);
-        UiHelper.fitSystemBars(this); // keep content below the status bar
+        UiHelper.fitSystemBars(this);
         NavHelper.setup(this);
         repo = KaChingRepository.get(this);
 
@@ -164,6 +162,9 @@ public class ProductsActivity extends AppCompatActivity {
                 letter.setBackgroundTintList(ContextCompat.getColorStateList(this, R.color.red_tint));
                 letter.setTextColor(ContextCompat.getColor(this, R.color.red));
             }
+            // NEW: show product photo if image_url exists; otherwise letter stays visible
+            ImageLoader.bind(letter, p.imageUrl);
+
             row.setOnClickListener(v -> openEdit(p));
             productList.addView(row);
         }
