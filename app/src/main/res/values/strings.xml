@@ -17,4 +17,8 @@
     <string name="cannot_modify_own_account">You cannot deactivate or demote your own account</string>
     <string name="role_employee">Employee</string>
     <string name="role_admin">Admin</string>
+    <string name="edit_product">Edit Product</string>
+    <string name="update_product">Update Product</string>
+    <string name="add_product">Add product</string>
+    <string name="save_product">Save product</string>
 </resources>

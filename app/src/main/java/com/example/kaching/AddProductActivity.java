@@ -44,7 +44,6 @@ public class AddProductActivity extends AppCompatActivity {
     private ImageView imgProductPhoto;
 
     private File pendingPhotoFile;
-    private Uri pendingPhotoUri;
     private byte[] pendingPhotoBytes;
 
     private ActivityResultLauncher<Uri> cameraLauncher;
@@ -85,7 +84,7 @@ public class AddProductActivity extends AppCompatActivity {
         final long productId = getIntent().getLongExtra("productId", -1);
         final String wantedCategory = getIntent().getStringExtra("category");
 
-        repo.listCategories(new ApiCallback<List<Models.Category>>() {
+        repo.listCategories(new ApiCallback<>() {
             @Override
             public void onSuccess(List<Models.Category> list) {
                 categoryList.clear();
@@ -98,11 +97,13 @@ public class AddProductActivity extends AppCompatActivity {
                 }
                 adapter.notifyDataSetChanged();
                 if (wantedCategory != null) {
-                    for (int i = 0; i < categoryNames.size(); i++) {
-                        if (categoryNames.get(i).equalsIgnoreCase(wantedCategory)) {
-                            spinnerCategory.setSelection(i);
+                    int idx = 0;
+                    for (String catName : categoryNames) {
+                        if (catName.equalsIgnoreCase(wantedCategory)) {
+                            spinnerCategory.setSelection(idx);
                             break;
                         }
+                        idx++;
                     }
                 }
             }
@@ -117,8 +118,8 @@ public class AddProductActivity extends AppCompatActivity {
 
         isEditMode = getIntent().getBooleanExtra("isEditMode", false);
         if (isEditMode) {
-            txtTitle.setText("Edit Product");
-            if (btnSave != null) btnSave.setText("Update Product");
+            txtTitle.setText(R.string.edit_product);
+            if (btnSave != null) btnSave.setText(R.string.update_product);
             if (btnDelete != null) btnDelete.setVisibility(View.VISIBLE);
             if (btnDeleteProduct != null) btnDeleteProduct.setVisibility(View.VISIBLE);
             String name = getIntent().getStringExtra("name");
@@ -135,12 +136,16 @@ public class AddProductActivity extends AppCompatActivity {
             if (reorder != null) inputReorder.setText(reorder);
 
             if (productId > 0) {
-                repo.getProduct(productId, new ApiCallback<Models.Product>() {
+                repo.getProduct(productId, new ApiCallback<>() {
                     @Override
                     public void onSuccess(Models.Product p) {
-                        if (p != null && p.imageUrl != null && !p.imageUrl.trim().isEmpty()) {
-                            ImageView iv = ensurePreviewView();
-                            if (iv != null) ImageLoader.load(iv, p.imageUrl);
+                        if (p != null && p.imageUrl != null && !p.imageUrl.trim().isEmpty()
+                                && imgProductPhoto != null) {
+                            imgProductPhoto.setVisibility(View.VISIBLE);
+                            if (layoutPhotoPlaceholder != null) {
+                                layoutPhotoPlaceholder.setVisibility(View.GONE);
+                            }
+                            ImageLoader.load(imgProductPhoto, p.imageUrl);
                         }
                     }
 
@@ -149,8 +154,8 @@ public class AddProductActivity extends AppCompatActivity {
                 });
             }
         } else {
-            txtTitle.setText("Add product");
-            if (btnSave != null) btnSave.setText("Save product");
+            txtTitle.setText(R.string.add_product);
+            if (btnSave != null) btnSave.setText(R.string.save_product);
             if (btnDelete != null) btnDelete.setVisibility(View.GONE);
             if (btnDeleteProduct != null) btnDeleteProduct.setVisibility(View.GONE);
             inputName.setText("");
@@ -171,7 +176,7 @@ public class AddProductActivity extends AppCompatActivity {
                             Toast.makeText(this, "Could not read the photo.", Toast.LENGTH_LONG).show();
                             return;
                         }
-                        Bitmap preview = decodeSampledBitmap(pendingPhotoFile.getAbsolutePath(), 800, 400);
+                        Bitmap preview = decodeSampledBitmap(pendingPhotoFile.getAbsolutePath());
                         if (preview != null && imgProductPhoto != null) {
                             imgProductPhoto.setImageBitmap(preview);
                             imgProductPhoto.setVisibility(View.VISIBLE);
@@ -236,7 +241,7 @@ public class AddProductActivity extends AppCompatActivity {
                                     Toast.LENGTH_SHORT).show();
                             return;
                         }
-                        repo.deleteProduct(productId, new ApiCallback<Boolean>() {
+                        repo.deleteProduct(productId, new ApiCallback<>() {
                             @Override
                             public void onSuccess(Boolean ok) {
                                 Toast.makeText(AddProductActivity.this,
@@ -304,6 +309,27 @@ public class AddProductActivity extends AppCompatActivity {
                     return;
                 }
 
+                if (price <= 0) {
+                    inputPrice.setError("Selling price must be greater than 0");
+                    inputPrice.requestFocus();
+                    return;
+                }
+                if (cost < 0) {
+                    inputCost.setError("Cost cannot be negative");
+                    inputCost.requestFocus();
+                    return;
+                }
+                if (stock < 0) {
+                    inputStock.setError("Stock cannot be negative");
+                    inputStock.requestFocus();
+                    return;
+                }
+                if (reorder < 0) {
+                    inputReorder.setError("Reorder level cannot be negative");
+                    inputReorder.requestFocus();
+                    return;
+                }
+
                 if (isEditMode && productId < 0) {
                     Toast.makeText(this,
                             "Open this screen from the live product list to edit a product.",
@@ -312,14 +338,14 @@ public class AddProductActivity extends AppCompatActivity {
                 }
 
                 btnSave.setEnabled(false);
-                repo.saveProduct(isEditMode ? Long.valueOf(productId) : null,
+                repo.saveProduct(isEditMode ? productId : null,
                         barcode, name, categoryId, price, cost, stock, reorder,
-                        new ApiCallback<Long>() {
+                        new ApiCallback<>() {
                             @Override
                             public void onSuccess(Long id) {
                                 if (pendingPhotoBytes != null && id != null) {
                                     repo.uploadProductImage(id, pendingPhotoBytes,
-                                            new ApiCallback<String>() {
+                                            new ApiCallback<>() {
                                                 @Override
                                                 public void onSuccess(String url) {
                                                     Toast.makeText(AddProductActivity.this,
@@ -362,29 +388,30 @@ public class AddProductActivity extends AppCompatActivity {
             File base = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
             if (base == null) base = getFilesDir();
             File dir = new File(base, "products");
-            if (!dir.exists()) dir.mkdirs();
+            if (!dir.exists() && !dir.mkdirs()) {
+                Toast.makeText(this, "Could not create photo folder.", Toast.LENGTH_LONG).show();
+                return;
+            }
 
             pendingPhotoFile = File.createTempFile("product_", ".jpg", dir);
-            pendingPhotoUri = FileProvider.getUriForFile(
+            Uri photoUri = FileProvider.getUriForFile(
                     this, getPackageName() + ".fileprovider", pendingPhotoFile);
-            cameraLauncher.launch(pendingPhotoUri);
+            cameraLauncher.launch(photoUri);
         } catch (IOException e) {
             Toast.makeText(this, "Could not create a photo file.", Toast.LENGTH_LONG).show();
         }
     }
 
-    private static Bitmap decodeSampledBitmap(String path, int reqWidth, int reqHeight) {
+    private static Bitmap decodeSampledBitmap(String path) {
+        final int reqWidth = 800;
+        final int reqHeight = 400;
         BitmapFactory.Options opts = new BitmapFactory.Options();
         opts.inJustDecodeBounds = true;
         BitmapFactory.decodeFile(path, opts);
         int inSampleSize = 1;
-        if (opts.outHeight > reqHeight || opts.outWidth > reqWidth) {
-            int halfHeight = opts.outHeight / 2;
-            int halfWidth = opts.outWidth / 2;
-            while ((halfHeight / inSampleSize) >= reqHeight
-                    && (halfWidth / inSampleSize) >= reqWidth) {
-                inSampleSize *= 2;
-            }
+        while ((opts.outHeight / inSampleSize) > reqHeight
+                || (opts.outWidth / inSampleSize) > reqWidth) {
+            inSampleSize *= 2;
         }
         opts.inJustDecodeBounds = false;
         opts.inSampleSize = inSampleSize;
