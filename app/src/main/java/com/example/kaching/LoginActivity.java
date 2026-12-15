@@ -16,7 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.List;
 
 /**
- * Login screen.
+ * this is LoginActivity.java,Login screen.
  * Persists session state upon successful login.
  */
 public class LoginActivity extends AppCompatActivity {

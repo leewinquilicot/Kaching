@@ -3,7 +3,7 @@ package com.example.kaching;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Remembers who is logged in (tokens + basic profile) so the app survives restarts. */
+/** this is SessionManager.java, Remembers who is logged in (tokens + basic profile) so the app survives restarts. */
 public class SessionManager {
 
     private static final String PREFS = "kaching_session";

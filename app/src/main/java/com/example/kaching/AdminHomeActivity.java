@@ -15,7 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** Admin home (store overview): sales today, low-stock warning, sales by hour, best sellers. All from Supabase. */
+/** this is AdminHomeActivity.java, Admin home (store overview): sales today, low-stock warning, sales by hour, best sellers. All from Supabase. */
 public class AdminHomeActivity extends AppCompatActivity {
 
     // The 9 bars of "Sales by hour": each covers 2 hours starting at 6 AM

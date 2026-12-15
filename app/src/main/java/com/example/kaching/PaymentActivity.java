@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Payment screen.
+ * this is PaymentActivity.java, Payment screen.
  *  - Senior Citizen / PWD switch: smoothly reveals ID field, removes 12% VAT, then takes 20% off
  *  - Payment method: Cash, E-wallet or Card (E-wallet/Card are only recorded)
  *  - Amount received: a TextWatcher recomputes the change while typing

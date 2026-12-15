@@ -24,7 +24,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 /**
- * Employee home (dashboard). Everything comes from Supabase:
+ * this is EmployeeHomeActivity.java, Employee home (dashboard). Everything comes from Supabase:
  *  - MY SALES TODAY: the logged-in employee's own sales (the database only returns their own)
  *  - Low stock badge and the "Running low" list
  *  - Price check: search every product by name, barcode or category (cost price is never sent to Employees)

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** All the data classes the app receives from Supabase. */
+/** this is Models.java, All the data classes the app receives from Supabase. */
 public final class Models {
     private Models() {}
 

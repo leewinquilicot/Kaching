@@ -21,7 +21,7 @@ import retrofit2.http.Query;
 import retrofit2.http.QueryMap;
 
 /**
- * Retrofit description of the Supabase REST API.
+ * this is SupabaseApi.java, Retrofit description of the Supabase REST API.
  * You normally never call this directly - use KaChingRepository instead.
  */
 public interface SupabaseApi {

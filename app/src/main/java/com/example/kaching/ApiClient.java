@@ -30,7 +30,7 @@ import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
 /**
- * Builds the one shared Retrofit client:
+ * this si ApiClient.java, Builds the one shared Retrofit client:
  *  - adds the apikey + the logged-in user's token to every request
  *  - silently refreshes an expired token and retries once
  *  - turns server errors into short, readable messages

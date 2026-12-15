@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * User accounts (Admin). Allows Admin to manage user roles (Admin vs Employee)
+ * this is UserActivty.java, User accounts (Admin). Allows Admin to manage user roles (Admin vs Employee)
  * and toggle account active/deactivated status via a Material BottomSheet.
  */
 public class UsersActivity extends AppCompatActivity {

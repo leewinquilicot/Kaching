@@ -73,15 +73,17 @@ public class KaChingRepository {
         return s == null ? "" : s.trim().replaceAll("[,()*%\\\\]", " ");
     }
 
+    /** Normalizes a role string to exactly "admin" or "employee". */
+    private static String normalizeRole(String role) {
+        if (role == null) return "employee";
+        String r = role.trim().toLowerCase(Locale.ROOT);
+        return "admin".equals(r) ? "admin" : "employee";
+    }
+
     // =====================================================================
     // AUTH
     // =====================================================================
 
-    /**
-     * Log in. On success the session is saved and you get the user's Profile
-     * (profile.role tells you which menu to show: "admin" or "employee").
-     * Deactivated accounts are rejected here.
-     */
     public void login(String email, String password, final ApiCallback<Models.Profile> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("email", email == null ? "" : email.trim());
@@ -102,7 +104,7 @@ public class KaChingRepository {
             public void onError(String message, int status) {
                 String lower = message == null ? "" : message.toLowerCase(Locale.ROOT);
                 if (lower.contains("confirm")) {
-                    cb.onError(message, status);                       // "Email not confirmed"
+                    cb.onError(message, status);
                 } else if (status == 400 || status == 422) {
                     cb.onError("Wrong email or password. Please try again.", status);
                 } else if (status == 401) {
@@ -118,14 +120,20 @@ public class KaChingRepository {
     // CREATE ACCOUNTS (Admin)
     // =====================================================================
 
-    /**
-     * Creates a login in Supabase Auth. The new account starts INACTIVE (nobody can use it until an
-         * Admin runs createAccount / activate_account). Your own login is NOT touched.
-     * The result is Supabase's answer (it contains the new user's id).
-     */
+    /** Backwards-compatible overload: creates the login with role = "employee". */
     public void signUp(String fullName, String email, String password, ApiCallback<JsonObject> cb) {
+        signUp(fullName, email, password, "employee", cb);
+    }
+
+    /**
+     * Creates a login in Supabase Auth. The "role" is sent in the signup metadata so the
+     * handle_new_user() trigger creates the profile row with the correct role immediately.
+     * activate_account() then flips is_active = true.
+     */
+    public void signUp(String fullName, String email, String password, String role, ApiCallback<JsonObject> cb) {
         JsonObject data = new JsonObject();
         data.addProperty("full_name", fullName == null ? "" : fullName.trim());
+        data.addProperty("role", normalizeRole(role));
         JsonObject b = new JsonObject();
         b.addProperty("email", email == null ? "" : email.trim());
         b.addProperty("password", password == null ? "" : password);
@@ -135,25 +143,53 @@ public class KaChingRepository {
 
     /**
      * Admin only: creates a new Employee / Admin account in one step.
-     * role = "employee" | "admin".
-     * The callback value is true when the new person can log in right away, false when Supabase still
-     * requires email confirmation (turn "Confirm email" off in Authentication settings).
+     *
+     * IMPORTANT: Supabase's /auth/v1/signup replaces the caller's session with the new user's
+     * session. If we don't restore the admin's tokens afterwards, the follow-up RPC call to
+     * activate_account() would run as the new (non-admin) user and fail with
+     * "Only an admin can create accounts".
+     *
+     * So we:
+     *   1. Save the admin's tokens + profile
+     *   2. Clear the session (signup then goes out with the anon key)
+     *   3. Sign up
+     *   4. Restore the admin's tokens + profile
+     *   5. Call activate_account() as the admin
      */
     public void createAccount(final String fullName, String email, String password, final String role,
                               final ApiCallback<Boolean> cb) {
-        signUp(fullName, email, password, new ApiCallback<JsonObject>() {
+        final String safeRole = normalizeRole(role);
+
+        // 1. Save admin's current session
+        final String savedAccess  = session.getAccessToken();
+        final String savedRefresh = session.getRefreshToken();
+        final String savedUserId  = session.getUserId();
+        final String savedName    = session.getFullName();
+        final String savedEmail   = session.getEmail();
+        final String savedRole    = session.getRole();
+
+        // 2. Clear session so signup does not inherit the admin's bearer token
+        session.clear();
+
+        // 3. Sign up the new user
+        signUp(fullName, email, password, safeRole, new ApiCallback<JsonObject>() {
             @Override
             public void onSuccess(JsonObject answer) {
+                // 4. Restore admin session BEFORE activating
+                restoreAdminSession(savedAccess, savedRefresh, savedUserId, savedName, savedEmail, savedRole);
+
                 final String userId = idFromSignUp(answer);
                 final boolean canLoginNow = answer != null && answer.has("access_token");
                 if (userId == null) {
                     cb.onError("The account could not be created. Please try again.", -1);
                     return;
                 }
+
+                // 5. Activate as admin
                 JsonObject b = new JsonObject();
                 b.addProperty("p_user_id", userId);
                 b.addProperty("p_full_name", fullName == null ? "" : fullName.trim());
-                b.addProperty("p_role", role);
+                b.addProperty("p_role", safeRole);
                 ApiClient.run(api.activateAccount(b), new ApiCallback<ResponseBody>() {
                     @Override
                     public void onSuccess(ResponseBody r) {
@@ -169,9 +205,27 @@ public class KaChingRepository {
 
             @Override
             public void onError(String message, int status) {
+                // Restore admin session even if signup failed
+                restoreAdminSession(savedAccess, savedRefresh, savedUserId, savedName, savedEmail, savedRole);
                 cb.onError(message, status);
             }
         });
+    }
+
+    /** Restores the admin's tokens and profile after a signup may have overwritten them. */
+    private void restoreAdminSession(String access, String refresh, String userId,
+                                     String fullName, String email, String role) {
+        if (access == null) return;
+        session.saveTokens(access, refresh);
+        if (userId != null) {
+            Models.Profile p = new Models.Profile();
+            p.id = userId;
+            p.fullName = fullName == null ? "" : fullName;
+            p.email = email == null ? "" : email;
+            p.role = role == null ? "admin" : role;
+            p.isActive = true;
+            session.saveProfile(p);
+        }
     }
 
     /** The sign-up answer holds the new user's id either at the top or inside "user". */
@@ -242,7 +296,7 @@ public class KaChingRepository {
     }
 
     // =====================================================================
-    // STORE SETTINGS  (name / branch / address / SC-PWD discount rate)
+    // STORE SETTINGS
     // =====================================================================
 
     public void getSettings(ApiCallback<Models.StoreSettings> cb) {
@@ -250,12 +304,10 @@ public class KaChingRepository {
                 map(cb, (List<Models.Setting> l) -> Models.StoreSettings.from(l)));
     }
 
-    /** Admin only. rate is 0.20 for 20%. */
     public void updateDiscountRate(double rate, ApiCallback<Boolean> cb) {
         updateSetting("sc_pwd_discount_rate", String.format(Locale.US, "%.2f", rate), cb);
     }
 
-    /** Admin only. Keys: store_name, store_branch, store_address, sc_pwd_discount_rate. */
     public void updateSetting(String key, String value, ApiCallback<Boolean> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("value", value);
@@ -271,7 +323,6 @@ public class KaChingRepository {
         ApiClient.run(api.getCategories(q("select", "*", "order", "category_name.asc")), cb);
     }
 
-    /** Admin only. */
     public void addCategory(String name, ApiCallback<Models.Category> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("category_name", name == null ? "" : name.trim());
@@ -279,7 +330,6 @@ public class KaChingRepository {
                 map(cb, (List<Models.Category> l) -> (l == null || l.isEmpty()) ? null : l.get(0)));
     }
 
-    /** Admin only. Renames a category. */
     public void renameCategory(long categoryId, String newName, ApiCallback<Boolean> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("category_name", newName == null ? "" : newName.trim());
@@ -287,7 +337,6 @@ public class KaChingRepository {
                 map(cb, (List<Models.Category> l) -> l != null && !l.isEmpty()));
     }
 
-    /** Admin only. Products in that category become "Uncategorized". */
     public void deleteCategory(long categoryId, ApiCallback<Boolean> cb) {
         ApiClient.run(api.deleteCategories(q("id", "eq." + categoryId)),
                 map(cb, (List<Models.Category> l) -> l != null && !l.isEmpty()));
@@ -297,10 +346,6 @@ public class KaChingRepository {
     // PRODUCTS
     // =====================================================================
 
-    /**
-     * Product list. search = text typed in the search bar (name or barcode), may be null.
-     * categoryId = selected chip (null = All). Employees get cost() == null automatically.
-     */
     public void listProducts(String search, Long categoryId, ApiCallback<List<Models.Product>> cb) {
         Map<String, String> query = q("select", PRODUCT_SELECT, "order", "name.asc");
         if (categoryId != null) query.put("category_id", "eq." + categoryId);
@@ -309,16 +354,11 @@ public class KaChingRepository {
         ApiClient.run(api.getProducts(query), cb);
     }
 
-    /** Barcode scan / price check. Delivers null if no product has that barcode. */
     public void findByBarcode(String barcode, ApiCallback<Models.Product> cb) {
         ApiClient.run(api.getProducts(q("select", PRODUCT_SELECT, "barcode", "eq." + clean(barcode), "limit", "1")),
                 map(cb, (List<Models.Product> l) -> (l == null || l.isEmpty()) ? null : l.get(0)));
     }
 
-    /**
-     * Admin only. id == null -> add a new product, otherwise edit that product.
-     * Also saves the cost price. Delivers the product id.
-     */
     public void saveProduct(Long id, String barcode, String name, Long categoryId,
                             double price, double cost, int stockQty, int reorderLevel,
                             ApiCallback<Long> cb) {
@@ -334,13 +374,11 @@ public class KaChingRepository {
         ApiClient.run(api.saveProduct(b), cb);
     }
 
-    /** Admin only. */
     public void deleteProduct(long productId, ApiCallback<Boolean> cb) {
         ApiClient.run(api.deleteProducts(q("id", "eq." + productId)),
                 map(cb, (List<Models.Product> l) -> l != null && !l.isEmpty()));
     }
 
-    /** Admin only. Uploads a JPEG and saves its link on the product. Delivers the photo URL. */
     public void uploadProductImage(final long productId, byte[] jpegBytes, final ApiCallback<String> cb) {
         final String file = "p" + productId + ".jpg";
         RequestBody body = RequestBody.create(jpegBytes, MediaType.get("image/jpeg"));
@@ -365,7 +403,6 @@ public class KaChingRepository {
     // SALES / CHECKOUT
     // =====================================================================
 
-    /** Same math as the database, for the live totals on the cart + payment screens. */
     public static Models.Totals computeTotals(List<Models.CartItem> cart, boolean scPwd, double scPwdRate) {
         double total = 0;
         for (Models.CartItem c : cart) total += c.lineTotal();
@@ -387,22 +424,13 @@ public class KaChingRepository {
         return t;
     }
 
-    /** Preview of the next receipt number for the "New sale" header (the real one comes from createSale). */
     public void nextTransactionNo(ApiCallback<String> cb) {
         ApiClient.run(api.nextTransactionNo(new JsonObject()), cb);
     }
 
-    /**
-     * Save the sale (ONE all-or-nothing step on the server: stock check, stock deduction,
-     * totals, receipt number). Delivers the saved Transaction - show THIS on the receipt.
-     *
-     * paymentMethod: "Cash" | "E-wallet" | "Card"
-     * amountPaid:    cash handed over (ignored for E-wallet / Card)
-     * scPwdIdNumber: null/empty = no discount; otherwise the Senior/PWD ID number
-     */
     public void createSale(List<Models.CartItem> cart, String paymentMethod, double amountPaid,
                            String scPwdIdNumber, ApiCallback<Models.Transaction> cb) {
-        Map<Long, Integer> merged = new LinkedHashMap<>();       // same product twice -> one line
+        Map<Long, Integer> merged = new LinkedHashMap<>();
         for (Models.CartItem c : cart) {
             Integer cur = merged.get(c.product.id);
             merged.put(c.product.id, (cur == null ? 0 : cur) + c.qty);
@@ -429,14 +457,6 @@ public class KaChingRepository {
     // TRANSACTION HISTORY
     // =====================================================================
 
-    /**
-     * Employees automatically get ONLY their own sales; Admins get everyone's.
-     *
-     * from / toExclusive: store-local dates, e.g. Today = (today, today+1),
-     *                     Yesterday = (today-1, today), This week = (monday, monday+7).
-     *                     Pass null for both to ignore dates.
-     * txnNoSearch:        text typed in "Search transaction no." (may be null)
-     */
     public void listTransactions(LocalDate from, LocalDate toExclusive, String txnNoSearch,
                                  ApiCallback<List<Models.Transaction>> cb) {
         Map<String, String> query = q("select", TXN_SELECT, "order", "created_at.desc", "limit", "300");
@@ -449,13 +469,11 @@ public class KaChingRepository {
         ApiClient.run(api.getTransactions(query), cb);
     }
 
-    /** One receipt with its items (to re-open an old receipt). */
     public void getTransaction(String transactionNo, ApiCallback<Models.Transaction> cb) {
         ApiClient.run(api.getTransactions(q("select", TXN_SELECT, "transaction_no", "eq." + clean(transactionNo), "limit", "1")),
                 map(cb, (List<Models.Transaction> l) -> (l == null || l.isEmpty()) ? null : l.get(0)));
     }
 
-    /** Admin only. Marks the sale Voided and puts the items back in stock. */
     public void voidTransaction(String transactionNo, ApiCallback<Void> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("p_transaction_no", transactionNo);
@@ -466,27 +484,19 @@ public class KaChingRepository {
     // INVENTORY
     // =====================================================================
 
-    /** Items at or below their reorder level (also gives the red badge / bell count = list.size()). */
     public void listLowStock(ApiCallback<List<Models.LowStockItem>> cb) {
         ApiClient.run(api.getLowStock(q("select", "*")), cb);
     }
 
-    /** Delivery received. deliveryRef is the optional "DR-10294" text. Delivers the new stock level. */
     public void stockIn(long productId, int quantity, String deliveryRef, ApiCallback<Integer> cb) {
         recordStockMovement(productId, Math.abs(quantity), "Stock-in", deliveryRef, cb);
     }
 
-    /**
-     * Adjustment tab. reason: "Damaged" | "Expired" | "Count Correction".
-     * For Damaged/Expired pass the quantity as a positive number - it is removed automatically.
-     * For Count Correction pass a signed number (+3 adds, -3 removes).
-     */
     public void adjustStock(long productId, int quantity, String reason, String note, ApiCallback<Integer> cb) {
         int change = ("Damaged".equals(reason) || "Expired".equals(reason)) ? -Math.abs(quantity) : quantity;
         recordStockMovement(productId, change, reason, note, cb);
     }
 
-    /** Low-level version: change is signed (+ adds stock, - removes). */
     public void recordStockMovement(long productId, int change, String reason, String note, ApiCallback<Integer> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("p_product_id", productId);
@@ -496,23 +506,20 @@ public class KaChingRepository {
         ApiClient.run(api.recordStockMovement(b), cb);
     }
 
-    /** "Recent movements" / History tab. */
     public void listInventoryLogs(int limit, ApiCallback<List<Models.InventoryLog>> cb) {
         ApiClient.run(api.getInventoryLogs(q("select", "*", "order", "created_at.desc", "limit", String.valueOf(limit))), cb);
     }
 
     // =====================================================================
-    // REPORTS      period: "day" | "week" | "month"
+    // REPORTS
     // =====================================================================
 
-    /** Simple numbers. For an Employee this is "MY SALES TODAY" (own sales only). */
     public void salesReport(String period, ApiCallback<Models.SalesReport> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("p_period", period);
         ApiClient.run(api.salesReport(b), cb);
     }
 
-    /** Admin Home + Reports screens (totals, vs-last-period, by hour/day/category/employee, best sellers). */
     public void adminReport(String period, ApiCallback<Models.AdminReport> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("p_period", period);
@@ -520,21 +527,19 @@ public class KaChingRepository {
     }
 
     // =====================================================================
-    // USER ACCOUNTS (Admin only; new accounts are created in the Supabase dashboard)
+    // USER ACCOUNTS
     // =====================================================================
 
     public void listUsers(ApiCallback<List<Models.Profile>> cb) {
         ApiClient.run(api.getProfiles(q("select", "*", "order", "full_name.asc")), cb);
     }
 
-    /** role: "admin" | "employee". You cannot change your own role. */
     public void setUserRole(String userId, String role, ApiCallback<Models.Profile> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("role", role);
         patchProfile(userId, b, cb);
     }
 
-    /** Switch an account on/off. You cannot deactivate yourself. */
     public void setUserActive(String userId, boolean active, ApiCallback<Models.Profile> cb) {
         JsonObject b = new JsonObject();
         b.addProperty("is_active", active);
