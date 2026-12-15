@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageButton;
@@ -41,7 +40,8 @@ public class AddProductActivity extends AppCompatActivity {
 
     private EditText inputBarcode;
     private View btnAddPhoto;
-    private ImageView previewImageView;
+    private View layoutPhotoPlaceholder;
+    private ImageView imgProductPhoto;
 
     private File pendingPhotoFile;
     private Uri pendingPhotoUri;
@@ -71,6 +71,8 @@ public class AddProductActivity extends AppCompatActivity {
         MaterialButton btnSave = findViewById(R.id.btnSave);
         MaterialButton btnDeleteProduct = findViewById(R.id.btnDeleteProduct);
         btnAddPhoto = findViewById(R.id.btnAddPhoto);
+        layoutPhotoPlaceholder = findViewById(R.id.layoutPhotoPlaceholder);
+        imgProductPhoto = findViewById(R.id.imgProductPhoto);
         View btnScanBarcode = findViewById(R.id.btnScanBarcode);
 
         final KaChingRepository repo = KaChingRepository.get(this);
@@ -169,10 +171,13 @@ public class AddProductActivity extends AppCompatActivity {
                             Toast.makeText(this, "Could not read the photo.", Toast.LENGTH_LONG).show();
                             return;
                         }
-                        Bitmap bmp = BitmapFactory.decodeFile(pendingPhotoFile.getAbsolutePath());
-                        ImageView iv = ensurePreviewView();
-                        if (iv != null && bmp != null) {
-                            iv.setImageBitmap(bmp);
+                        Bitmap preview = decodeSampledBitmap(pendingPhotoFile.getAbsolutePath(), 800, 400);
+                        if (preview != null && imgProductPhoto != null) {
+                            imgProductPhoto.setImageBitmap(preview);
+                            imgProductPhoto.setVisibility(View.VISIBLE);
+                            if (layoutPhotoPlaceholder != null) {
+                                layoutPhotoPlaceholder.setVisibility(View.GONE);
+                            }
                         }
                         Toast.makeText(this,
                                 "Photo ready. It will upload when you save.",
@@ -352,30 +357,6 @@ public class AddProductActivity extends AppCompatActivity {
         }
     }
 
-    private ImageView ensurePreviewView() {
-        if (previewImageView != null) return previewImageView;
-        if (btnAddPhoto instanceof ImageButton) {
-            previewImageView = (ImageButton) btnAddPhoto;
-            return previewImageView;
-        }
-        if (btnAddPhoto instanceof ImageView) {
-            previewImageView = (ImageView) btnAddPhoto;
-            return previewImageView;
-        }
-        if (btnAddPhoto instanceof ViewGroup) {
-            ViewGroup vg = (ViewGroup) btnAddPhoto;
-            ImageView iv = new ImageView(this);
-            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iv.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT));
-            vg.addView(iv);
-            previewImageView = iv;
-            return previewImageView;
-        }
-        return null;
-    }
-
     private void launchCamera() {
         try {
             File base = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
@@ -390,6 +371,24 @@ public class AddProductActivity extends AppCompatActivity {
         } catch (IOException e) {
             Toast.makeText(this, "Could not create a photo file.", Toast.LENGTH_LONG).show();
         }
+    }
+
+    private static Bitmap decodeSampledBitmap(String path, int reqWidth, int reqHeight) {
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(path, opts);
+        int inSampleSize = 1;
+        if (opts.outHeight > reqHeight || opts.outWidth > reqWidth) {
+            int halfHeight = opts.outHeight / 2;
+            int halfWidth = opts.outWidth / 2;
+            while ((halfHeight / inSampleSize) >= reqHeight
+                    && (halfWidth / inSampleSize) >= reqWidth) {
+                inSampleSize *= 2;
+            }
+        }
+        opts.inJustDecodeBounds = false;
+        opts.inSampleSize = inSampleSize;
+        return BitmapFactory.decodeFile(path, opts);
     }
 
     private static byte[] readBytes(File file) throws IOException {
