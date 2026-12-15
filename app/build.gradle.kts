@@ -1,10 +1,10 @@
-import java.util.Properties                                   // NEW (must be the very first line)
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
 }
 
-// NEW: test login details are read from local.properties (never pushed to GitHub)
+// Test login details are read from local.properties (never pushed to GitHub)
 val localProps = Properties().apply {
     val f = rootProject.file("local.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -24,8 +24,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        testInstrumentationRunnerArguments["adminEmail"] = localProps.getProperty("test.admin.email", "")        // NEW
-        testInstrumentationRunnerArguments["adminPassword"] = localProps.getProperty("test.admin.password", "")  // NEW
+        testInstrumentationRunnerArguments["adminEmail"] = localProps.getProperty("test.admin.email", "")
+        testInstrumentationRunnerArguments["adminPassword"] = localProps.getProperty("test.admin.password", "")
     }
 
     buildTypes {
@@ -40,7 +40,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    // NEW: turns off phone animations while the tests run
+    // Turns off phone animations while the tests run
     testOptions {
         animationsDisabled = true
     }
@@ -58,4 +58,10 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.google.code.gson:gson:2.11.0")
+
+    // Barcode scanner (ZXing)
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    // NEW: explicit AndroidX Core (provides androidx.core.content.FileProvider for camera photos)
+    implementation("androidx.core:core:1.13.1")
 }

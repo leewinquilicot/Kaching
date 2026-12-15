@@ -12,10 +12,13 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.journeyapps.barcodescanner.ScanContract;
+import com.journeyapps.barcodescanner.ScanOptions;
 
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -23,15 +26,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 
-/**
- * this is EmployeeHomeActivity.java, Employee home (dashboard). Everything comes from Supabase:
- *  - MY SALES TODAY: the logged-in employee's own sales (the database only returns their own)
- *  - Low stock badge and the "Running low" list
- *  - Price check: search every product by name, barcode or category (cost price is never sent to Employees)
- */
 public class EmployeeHomeActivity extends AppCompatActivity {
 
-    /** One row of the price check list. */
     private static class PriceCheckProduct {
         String name;
         String barcode;
@@ -40,7 +36,8 @@ public class EmployeeHomeActivity extends AppCompatActivity {
         int stock;
         int reorderLevel;
 
-        PriceCheckProduct(String name, String barcode, String category, double price, int stock, int reorderLevel) {
+        PriceCheckProduct(String name, String barcode, String category,
+                          double price, int stock, int reorderLevel) {
             this.name = name;
             this.barcode = barcode;
             this.category = category;
@@ -53,28 +50,37 @@ public class EmployeeHomeActivity extends AppCompatActivity {
     private KaChingRepository repo;
     private int lowCount = 0;
 
+    private ActivityResultLauncher<ScanOptions> priceCheckScanner;
+    private EditText priceCheckInputField;
+    private Runnable priceCheckApplyFilter;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_employee_home);
-        UiHelper.fitSystemBars(this); // keep content below the status bar
-        NavHelper.setup(this); // bottom menu
+        UiHelper.fitSystemBars(this);
+        NavHelper.setup(this);
         repo = KaChingRepository.get(this);
 
-        // Greeting uses the first name of whoever logged in
         TextView txtTitle = findViewById(R.id.txtTitle);
         String fullName = Session.fullName == null ? "" : Session.fullName.trim();
         String firstName = fullName.isEmpty() ? "there" : fullName.split(" ")[0];
         txtTitle.setText("Hi, " + firstName + "!");
 
         TextView txtSubtitle = findViewById(R.id.txtSubtitle);
-        txtSubtitle.setText("Employee · " + Fmt.today().format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.US)));
+        txtSubtitle.setText("Employee · " + Fmt.today().format(
+                DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.US)));
 
-        // EVENT: big orange New sale button
+        priceCheckScanner = registerForActivityResult(new ScanContract(), result -> {
+            if (result.getContents() != null && priceCheckInputField != null) {
+                priceCheckInputField.setText(result.getContents().trim());
+                if (priceCheckApplyFilter != null) priceCheckApplyFilter.run();
+            }
+        });
+
         findViewById(R.id.btnNewSale).setOnClickListener(v ->
                 startActivity(new Intent(this, CheckoutActivity.class)));
 
-        // EVENT: the 4 shortcut tiles
         findViewById(R.id.tileStockIn).setOnClickListener(v ->
                 startActivity(new Intent(this, StockInActivity.class)));
         findViewById(R.id.tileLowStock).setOnClickListener(v ->
@@ -82,29 +88,25 @@ public class EmployeeHomeActivity extends AppCompatActivity {
         findViewById(R.id.tileMySales).setOnClickListener(v ->
                 startActivity(new Intent(this, SalesHistoryActivity.class)));
 
-        // EVENT: Price check card opens the price check lookup bottom sheet
-        findViewById(R.id.tilePriceCheck).setOnClickListener(v -> showPriceCheckBottomSheet());
+        findViewById(R.id.tilePriceCheck).setOnClickListener(v ->
+                showPriceCheckBottomSheet());
 
-        // EVENT: "See all" on the Running low card
         findViewById(R.id.btnSeeAllLow).setOnClickListener(v ->
                 startActivity(new Intent(this, InventoryActivity.class)));
 
-        // EVENT: bell icon
         findViewById(R.id.btnNotifications).setOnClickListener(v ->
                 Toast.makeText(this, lowCount == 0 ? "No low-stock items"
-                                : lowCount + (lowCount == 1 ? " item is" : " items are") + " low on stock",
+                                : lowCount + (lowCount == 1 ? " item is" : " items are")
+                                  + " low on stock",
                         Toast.LENGTH_SHORT).show());
     }
 
-    /** Reload every time we come back (e.g. after a sale or a stock-in). */
     @Override
     protected void onResume() {
         super.onResume();
         loadMySales();
         loadLowStock();
     }
-
-    // ================================================================ MY SALES
 
     private void loadMySales() {
         repo.salesReport("day", new ApiCallback<Models.SalesReport>() {
@@ -122,27 +124,26 @@ public class EmployeeHomeActivity extends AppCompatActivity {
         });
     }
 
-    // ================================================================ LOW STOCK
-
     private void loadLowStock() {
         repo.listLowStock(new ApiCallback<List<Models.LowStockItem>>() {
             @Override
             public void onSuccess(List<Models.LowStockItem> list) {
                 if (isFinishing()) return;
-                List<Models.LowStockItem> items = list == null ? new ArrayList<Models.LowStockItem>() : list;
+                List<Models.LowStockItem> items = list == null
+                        ? new ArrayList<Models.LowStockItem>() : list;
                 lowCount = items.size();
 
                 TextView badge = findViewById(R.id.badgeLow);
                 badge.setText(String.valueOf(lowCount));
                 badge.setVisibility(lowCount == 0 ? View.GONE : View.VISIBLE);
 
-                // "Running low" card: the first 3 items
                 LinearLayout card = ChartHelper.cardOf(findViewById(R.id.lowHeading));
                 ChartHelper.clear(card);
                 if (items.isEmpty()) {
                     ChartHelper.empty(card, "Nothing is running low.");
                     return;
                 }
+
                 LayoutInflater inflater = LayoutInflater.from(EmployeeHomeActivity.this);
                 for (int i = 0; i < items.size() && i < 3; i++) {
                     final Models.LowStockItem it = items.get(i);
@@ -154,7 +155,6 @@ public class EmployeeHomeActivity extends AppCompatActivity {
                     ((TextView) row.findViewById(R.id.txtLeft)).setText(
                             it.stockQty + " left · reorder at " + it.reorderLevel);
 
-                    // tap a row -> restock that product
                     row.setOnClickListener(v -> {
                         Intent intent = new Intent(EmployeeHomeActivity.this, StockInActivity.class);
                         intent.putExtra("productId", it.id);
@@ -176,9 +176,6 @@ public class EmployeeHomeActivity extends AppCompatActivity {
         });
     }
 
-    // ============================================================= PRICE CHECK
-
-    /** Opens the Price Check bottom sheet: look up product price and stock from the database. */
     private void showPriceCheckBottomSheet() {
         final BottomSheetDialog dialog = new BottomSheetDialog(this);
         View sheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_price_check, null);
@@ -192,23 +189,25 @@ public class EmployeeHomeActivity extends AppCompatActivity {
 
         if (btnCloseSheet != null) btnCloseSheet.setOnClickListener(v -> dialog.dismiss());
 
-        // Draws a list of products into the sheet
         final Consumer<List<PriceCheckProduct>> renderResults = results -> {
             if (layoutResults == null) return;
             layoutResults.removeAllViews();
             if (txtResultCount != null) {
-                txtResultCount.setText("Showing " + results.size() + (results.size() == 1 ? " product" : " products"));
+                txtResultCount.setText("Showing " + results.size()
+                        + (results.size() == 1 ? " product" : " products"));
             }
             LayoutInflater inflater = getLayoutInflater();
             for (PriceCheckProduct p : results) {
-                View row = inflater.inflate(R.layout.item_price_check_result, layoutResults, false);
+                View row = inflater.inflate(
+                        R.layout.item_price_check_result, layoutResults, false);
                 TextView txtInitial = row.findViewById(R.id.txtInitial);
                 TextView txtName = row.findViewById(R.id.txtProductName);
                 TextView txtMeta = row.findViewById(R.id.txtProductMeta);
                 TextView txtPrice = row.findViewById(R.id.txtProductPrice);
                 TextView txtStock = row.findViewById(R.id.txtProductStock);
 
-                txtInitial.setText(p.name.isEmpty() ? "P" : p.name.substring(0, 1).toUpperCase(Locale.ROOT));
+                txtInitial.setText(p.name.isEmpty() ? "P"
+                        : p.name.substring(0, 1).toUpperCase(Locale.ROOT));
                 styleInitialBadge(txtInitial, p.category);
                 txtName.setText(p.name);
                 txtMeta.setText(p.category + " · " + p.barcode);
@@ -220,7 +219,6 @@ public class EmployeeHomeActivity extends AppCompatActivity {
             }
         };
 
-        // All products load once from the database; typing filters them on the phone
         final List<PriceCheckProduct> all = new ArrayList<>();
         final Runnable applyFilter = () -> {
             String query = inputPriceSearch == null ? ""
@@ -236,8 +234,12 @@ public class EmployeeHomeActivity extends AppCompatActivity {
             renderResults.accept(filtered);
         };
 
+        priceCheckInputField = inputPriceSearch;
+        priceCheckApplyFilter = applyFilter;
+
         if (txtResultCount != null) txtResultCount.setText("Loading products...");
         if (layoutResults != null) layoutResults.removeAllViews();
+
         repo.listProducts(null, null, new ApiCallback<List<Models.Product>>() {
             @Override
             public void onSuccess(List<Models.Product> list) {
@@ -257,7 +259,6 @@ public class EmployeeHomeActivity extends AppCompatActivity {
             }
         });
 
-        // Search listener
         if (inputPriceSearch != null) {
             inputPriceSearch.addTextChangedListener(new TextWatcher() {
                 @Override
@@ -273,11 +274,14 @@ public class EmployeeHomeActivity extends AppCompatActivity {
             });
         }
 
-        // Scan barcode button (a scanner library is not installed yet)
         if (btnScanPriceCheck != null) {
-            btnScanPriceCheck.setOnClickListener(v ->
-                    Toast.makeText(this, "Camera scanning is not installed yet. Type the barcode or name instead.",
-                            Toast.LENGTH_SHORT).show());
+            btnScanPriceCheck.setOnClickListener(v -> {
+                ScanOptions options = new ScanOptions();
+                options.setPrompt("Scan product barcode");
+                options.setBeepEnabled(true);
+                options.setOrientationLocked(false);
+                priceCheckScanner.launch(options);
+            });
         }
 
         dialog.show();

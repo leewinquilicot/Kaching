@@ -1,6 +1,11 @@
 package com.example.kaching;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Environment;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
@@ -9,34 +14,52 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 
 import com.google.android.material.button.MaterialButton;
+import com.journeyapps.barcodescanner.ScanContract;
+import com.journeyapps.barcodescanner.ScanOptions;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Add / edit product (Admin only).
- * In Edit mode: pre-fills fields, updates title/buttons, and provides delete with confirmation.
  */
 public class AddProductActivity extends AppCompatActivity {
 
     private boolean isEditMode = false;
 
+    private EditText inputBarcode;
+    private View btnAddPhoto;
+
+    private File pendingPhotoFile;
+    private Uri pendingPhotoUri;
+    private byte[] pendingPhotoBytes;
+
+    private ActivityResultLauncher<Uri> cameraLauncher;
+    private ActivityResultLauncher<String> cameraPermissionLauncher;
+    private ActivityResultLauncher<ScanOptions> barcodeLauncher;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_product);
-        UiHelper.fitSystemBars(this); // keep content below the status bar
-
-        // Setup offline warning banner helper state (online by default)
+        UiHelper.fitSystemBars(this);
         UiHelper.setOfflineBannerVisible(this, false, R.id.btnSave);
 
         TextView txtTitle = findViewById(R.id.txtTitle);
         EditText inputName = findViewById(R.id.inputName);
-        EditText inputBarcode = findViewById(R.id.inputBarcode);
+        inputBarcode = findViewById(R.id.inputBarcode);
         EditText inputPrice = findViewById(R.id.inputPrice);
         EditText inputCost = findViewById(R.id.inputCost);
         EditText inputStock = findViewById(R.id.inputStock);
@@ -46,16 +69,16 @@ public class AddProductActivity extends AppCompatActivity {
         ImageButton btnDelete = findViewById(R.id.btnDelete);
         MaterialButton btnSave = findViewById(R.id.btnSave);
         MaterialButton btnDeleteProduct = findViewById(R.id.btnDeleteProduct);
+        btnAddPhoto = findViewById(R.id.btnAddPhoto);
+        View btnScanBarcode = findViewById(R.id.btnScanBarcode);
 
-        // Fill the Category dropdown with the REAL categories from Supabase
         final KaChingRepository repo = KaChingRepository.get(this);
         final List<Models.Category> categoryList = new ArrayList<>();
         final List<String> categoryNames = new ArrayList<>();
-        final ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_dropdown_item, categoryNames);
+        final ArrayAdapter<String> adapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_dropdown_item, categoryNames);
         spinnerCategory.setAdapter(adapter);
 
-        // Which product are we editing? (-1 = adding a new one)
         final long productId = getIntent().getLongExtra("productId", -1);
         final String wantedCategory = getIntent().getStringExtra("category");
 
@@ -89,24 +112,18 @@ public class AddProductActivity extends AppCompatActivity {
 
         btnBack.setOnClickListener(v -> finish());
 
-        // Check if editing existing product or adding new one
         isEditMode = getIntent().getBooleanExtra("isEditMode", false);
-
         if (isEditMode) {
             txtTitle.setText("Edit Product");
             if (btnSave != null) btnSave.setText("Update Product");
-
             if (btnDelete != null) btnDelete.setVisibility(View.VISIBLE);
             if (btnDeleteProduct != null) btnDeleteProduct.setVisibility(View.VISIBLE);
-
             String name = getIntent().getStringExtra("name");
             String barcode = getIntent().getStringExtra("barcode");
-            String cat = getIntent().getStringExtra("category");
             String price = getIntent().getStringExtra("price");
             String cost = getIntent().getStringExtra("cost");
             String stock = getIntent().getStringExtra("stock");
             String reorder = getIntent().getStringExtra("reorder");
-
             if (name != null) inputName.setText(name);
             if (barcode != null) inputBarcode.setText(barcode);
             if (price != null) inputPrice.setText(price);
@@ -116,10 +133,8 @@ public class AddProductActivity extends AppCompatActivity {
         } else {
             txtTitle.setText("Add product");
             if (btnSave != null) btnSave.setText("Save product");
-
             if (btnDelete != null) btnDelete.setVisibility(View.GONE);
             if (btnDeleteProduct != null) btnDeleteProduct.setVisibility(View.GONE);
-
             inputName.setText("");
             inputBarcode.setText("");
             inputPrice.setText("");
@@ -128,52 +143,98 @@ public class AddProductActivity extends AppCompatActivity {
             inputReorder.setText("");
         }
 
-        // EVENT: photo box / scan button (added later)
-        View btnAddPhoto = findViewById(R.id.btnAddPhoto);
+        cameraLauncher = registerForActivityResult(
+                new ActivityResultContracts.TakePicture(),
+                success -> {
+                    if (success && pendingPhotoFile != null && pendingPhotoFile.exists()) {
+                        try {
+                            pendingPhotoBytes = readBytes(pendingPhotoFile);
+                        } catch (IOException e) {
+                            Toast.makeText(this, "Could not read the photo.", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        if (btnAddPhoto instanceof ImageButton) {
+                            ((ImageButton) btnAddPhoto).setImageBitmap(
+                                    BitmapFactory.decodeFile(pendingPhotoFile.getAbsolutePath()));
+                        }
+                        Toast.makeText(this,
+                                "Photo ready. It will upload when you save.",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+
+        cameraPermissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestPermission(),
+                granted -> {
+                    if (granted) {
+                        launchCamera();
+                    } else {
+                        Toast.makeText(this,
+                                "Camera permission is needed to take a product photo.",
+                                Toast.LENGTH_LONG).show();
+                    }
+                });
+
+        barcodeLauncher = registerForActivityResult(new ScanContract(), result -> {
+            if (result.getContents() != null) {
+                inputBarcode.setText(result.getContents().trim());
+            }
+        });
+
         if (btnAddPhoto != null) {
-            btnAddPhoto.setOnClickListener(v ->
-                    Toast.makeText(this, "Photo upload (additional feature)", Toast.LENGTH_SHORT).show());
-        }
-        View btnScanBarcode = findViewById(R.id.btnScanBarcode);
-        if (btnScanBarcode != null) {
-            btnScanBarcode.setOnClickListener(v ->
-                    Toast.makeText(this, "Barcode scanner (ZXing) will be added here", Toast.LENGTH_SHORT).show());
+            btnAddPhoto.setOnClickListener(v -> {
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                        == PackageManager.PERMISSION_GRANTED) {
+                    launchCamera();
+                } else {
+                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+                }
+            });
         }
 
-        // Delete action with confirmation dialog
+        if (btnScanBarcode != null) {
+            btnScanBarcode.setOnClickListener(v -> {
+                ScanOptions options = new ScanOptions();
+                options.setPrompt("Scan product barcode");
+                options.setBeepEnabled(true);
+                options.setOrientationLocked(false);
+                barcodeLauncher.launch(options);
+            });
+        }
+
         View.OnClickListener deleteListener = v -> {
             String productName = inputName.getText().toString().trim();
             if (productName.isEmpty()) productName = "this product";
-
             new AlertDialog.Builder(this)
                     .setTitle("Delete product?")
                     .setMessage("This removes " + productName + " from the store.")
                     .setPositiveButton("Delete", (dialog, which) -> {
                         if (productId < 0) {
-                            Toast.makeText(this, "This product is not saved yet.", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(this, "This product is not saved yet.",
+                                    Toast.LENGTH_SHORT).show();
                             return;
                         }
                         repo.deleteProduct(productId, new ApiCallback<Boolean>() {
                             @Override
                             public void onSuccess(Boolean ok) {
-                                Toast.makeText(AddProductActivity.this, "Product deleted", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(AddProductActivity.this,
+                                        "Product deleted", Toast.LENGTH_SHORT).show();
                                 finish();
                             }
 
                             @Override
                             public void onError(String message, int status) {
-                                Toast.makeText(AddProductActivity.this, message, Toast.LENGTH_LONG).show();
+                                Toast.makeText(AddProductActivity.this,
+                                        message, Toast.LENGTH_LONG).show();
                             }
                         });
                     })
                     .setNegativeButton("Cancel", null)
                     .show();
         };
-
         if (btnDelete != null) btnDelete.setOnClickListener(deleteListener);
         if (btnDeleteProduct != null) btnDeleteProduct.setOnClickListener(deleteListener);
 
-        // EVENT: Save / Update product
         if (btnSave != null) {
             btnSave.setOnClickListener(v -> {
                 if (inputName.getText().toString().trim().isEmpty()) {
@@ -198,10 +259,12 @@ public class AddProductActivity extends AppCompatActivity {
                 }
 
                 int pos = spinnerCategory.getSelectedItemPosition();
-                Long categoryId = (pos >= 0 && pos < categoryList.size()) ? categoryList.get(pos).id : null;
+                Long categoryId = (pos >= 0 && pos < categoryList.size())
+                        ? categoryList.get(pos).id : null;
 
                 final String name = inputName.getText().toString().trim();
                 final String barcode = inputBarcode.getText().toString().trim();
+
                 final double price;
                 final double cost;
                 final int stock;
@@ -213,32 +276,88 @@ public class AddProductActivity extends AppCompatActivity {
                     stock = Integer.parseInt(inputStock.getText().toString().trim());
                     reorder = Integer.parseInt(inputReorder.getText().toString().trim());
                 } catch (NumberFormatException e) {
-                    Toast.makeText(this, "Please check the price, cost, stock and reorder numbers.", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if (isEditMode && productId < 0) {
-                    Toast.makeText(this, "Open this screen from the live product list to edit a product.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this,
+                            "Please check the price, cost, stock and reorder numbers.",
+                            Toast.LENGTH_SHORT).show();
                     return;
                 }
 
-                // Save to Supabase (insert when productId is null, update otherwise)
+                if (isEditMode && productId < 0) {
+                    Toast.makeText(this,
+                            "Open this screen from the live product list to edit a product.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+
                 btnSave.setEnabled(false);
-                repo.saveProduct(isEditMode ? Long.valueOf(productId) : null, barcode, name, categoryId,
-                        price, cost, stock, reorder, new ApiCallback<Long>() {
+                repo.saveProduct(isEditMode ? Long.valueOf(productId) : null,
+                        barcode, name, categoryId, price, cost, stock, reorder,
+                        new ApiCallback<Long>() {
                             @Override
                             public void onSuccess(Long id) {
-                                Toast.makeText(AddProductActivity.this,
-                                        (isEditMode ? "Updated " : "Saved ") + name, Toast.LENGTH_SHORT).show();
-                                finish();
+                                if (pendingPhotoBytes != null && id != null) {
+                                    repo.uploadProductImage(id, pendingPhotoBytes,
+                                            new ApiCallback<String>() {
+                                                @Override
+                                                public void onSuccess(String url) {
+                                                    Toast.makeText(AddProductActivity.this,
+                                                            (isEditMode ? "Updated " : "Saved ")
+                                                                    + name,
+                                                            Toast.LENGTH_SHORT).show();
+                                                    finish();
+                                                }
+
+                                                @Override
+                                                public void onError(String message, int status) {
+                                                    Toast.makeText(AddProductActivity.this,
+                                                            "Product saved, but photo upload failed: "
+                                                                    + message,
+                                                            Toast.LENGTH_LONG).show();
+                                                    finish();
+                                                }
+                                            });
+                                } else {
+                                    Toast.makeText(AddProductActivity.this,
+                                            (isEditMode ? "Updated " : "Saved ") + name,
+                                            Toast.LENGTH_SHORT).show();
+                                    finish();
+                                }
                             }
 
                             @Override
                             public void onError(String message, int status) {
                                 btnSave.setEnabled(true);
-                                Toast.makeText(AddProductActivity.this, message, Toast.LENGTH_LONG).show();
+                                Toast.makeText(AddProductActivity.this,
+                                        message, Toast.LENGTH_LONG).show();
                             }
                         });
             });
+        }
+    }
+
+    private void launchCamera() {
+        try {
+            File base = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+            if (base == null) base = getFilesDir();
+            File dir = new File(base, "products");
+            if (!dir.exists()) dir.mkdirs();
+
+            pendingPhotoFile = File.createTempFile("product_", ".jpg", dir);
+            pendingPhotoUri = FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", pendingPhotoFile);
+            cameraLauncher.launch(pendingPhotoUri);
+        } catch (IOException e) {
+            Toast.makeText(this, "Could not create a photo file.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private static byte[] readBytes(File file) throws IOException {
+        try (FileInputStream in = new FileInputStream(file);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toByteArray();
         }
     }
 }

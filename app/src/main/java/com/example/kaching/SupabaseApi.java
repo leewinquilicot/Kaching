@@ -21,8 +21,7 @@ import retrofit2.http.Query;
 import retrofit2.http.QueryMap;
 
 /**
- * this is SupabaseApi.java, Retrofit description of the Supabase REST API.
- * You normally never call this directly - use KaChingRepository instead.
+ * Retrofit description of the Supabase REST API.
  */
 public interface SupabaseApi {
 
@@ -93,6 +92,10 @@ public interface SupabaseApi {
 
     @GET("rest/v1/transactions")
     Call<List<Models.Transaction>> getTransactions(@QueryMap Map<String, String> query);
+
+    // NEW: CSV / JSON sales export RPC
+    @POST("rest/v1/rpc/export_my_sales")
+    Call<List<Models.Transaction>> exportMySales(@Body JsonObject body);
 
     // ============================================================= INVENTORY
     @GET("rest/v1/low_stock_products")
