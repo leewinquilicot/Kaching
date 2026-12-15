@@ -26,6 +26,8 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         testInstrumentationRunnerArguments["adminEmail"] = localProps.getProperty("test.admin.email", "")
         testInstrumentationRunnerArguments["adminPassword"] = localProps.getProperty("test.admin.password", "")
+        testInstrumentationRunnerArguments["employeeEmail"] = localProps.getProperty("test.employee.email", "")
+        testInstrumentationRunnerArguments["employeePassword"] = localProps.getProperty("test.employee.password", "")
     }
 
     buildTypes {

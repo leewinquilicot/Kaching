@@ -13,12 +13,18 @@ import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.journeyapps.barcodescanner.ScanContract;
+import com.journeyapps.barcodescanner.ScanOptions;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.IntStream;
 
 /**
  * Stock screen with two tabs (saved to Supabase through record_stock_movement):
@@ -42,6 +48,7 @@ public class StockInActivity extends AppCompatActivity {
     private TextView txtProductName, txtProductInfo, txtProductLetter, txtReorderLevel, txtLowBadge;
     private EditText inputReference;
     private Button btnSave;
+    private ActivityResultLauncher<ScanOptions> barcodeLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,7 +76,7 @@ public class StockInActivity extends AppCompatActivity {
         LinearLayout reasonRow = findViewById(R.id.reasonRow);
 
         ((TextView) findViewById(R.id.txtLoggedAs)).setText(
-                "Logged as " + Session.fullName + " in inventory history");
+                getString(R.string.logged_as_inventory_history, Session.fullName));
 
         // EVENT: the two tabs at the top
         TextView[] tabs = {findViewById(R.id.tab0), findViewById(R.id.tab1)};
@@ -88,13 +95,10 @@ public class StockInActivity extends AppCompatActivity {
 
         // EVENT: reason chips (only on the Adjustment tab)
         TextView[] reasons = {findViewById(R.id.reason0), findViewById(R.id.reason1), findViewById(R.id.reason2)};
-        for (int i = 0; i < reasons.length; i++) {
-            final int index = i;
-            reasons[i].setOnClickListener(v -> {
-                UiHelper.selectChip(reasons, index);
-                reason = reasons[index].getText().toString();
-            });
-        }
+        IntStream.range(0, reasons.length).forEach(index -> reasons[index].setOnClickListener(v -> {
+            UiHelper.selectChip(reasons, index);
+            reason = reasons[index].getText().toString();
+        }));
 
         // EVENT: - and + buttons
         findViewById(R.id.btnQtyMinus).setOnClickListener(v -> {
@@ -112,8 +116,20 @@ public class StockInActivity extends AppCompatActivity {
             updateNumbers();
         });
 
-        // EVENT: choose the product (scan button or tap the product name)
-        findViewById(R.id.btnScanItem).setOnClickListener(v -> showProductPicker());
+        barcodeLauncher = registerForActivityResult(new ScanContract(), result -> {
+            if (result.getContents() != null && !result.getContents().trim().isEmpty()) {
+                findAndBindByBarcode(result.getContents().trim());
+            }
+        });
+
+        // EVENT: choose the product (scan button launches barcode scanner; tap name opens picker)
+        findViewById(R.id.btnScanItem).setOnClickListener(v -> {
+            ScanOptions options = new ScanOptions();
+            options.setPrompt("Scan product barcode");
+            options.setBeepEnabled(true);
+            options.setOrientationLocked(false);
+            barcodeLauncher.launch(options);
+        });
         txtProductName.setOnClickListener(v -> showProductPicker());
 
         // EVENT: Save -> database
@@ -126,8 +142,8 @@ public class StockInActivity extends AppCompatActivity {
                     getIntent().getStringExtra("category"),
                     getIntent().getIntExtra("stock", 0), getIntent().getIntExtra("reorder", 0));
         } else {
-            txtProductName.setText("Tap to choose a product");
-            txtProductInfo.setText("Search by name or barcode");
+            txtProductName.setText(R.string.tap_to_choose_product);
+            txtProductInfo.setText(R.string.search_by_name_or_barcode);
             txtProductLetter.setText("?");
             txtLowBadge.setVisibility(View.GONE);
         }
@@ -136,25 +152,48 @@ public class StockInActivity extends AppCompatActivity {
 
     // ============================================================ PRODUCT PICKER
 
+    private void findAndBindByBarcode(final String code) {
+        repo.findByBarcode(code, new ApiCallback<>() {
+            @Override
+            public void onSuccess(Models.Product p) {
+                if (isFinishing()) return;
+                if (p == null) {
+                    Toast.makeText(StockInActivity.this,
+                            "No product found for barcode \"" + code + "\"",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                bindProduct(p.id, p.name, p.barcode, p.categoryName(), p.stockQty, p.reorderLevel);
+            }
+
+            @Override
+            public void onError(String message, int status) {
+                ApiUi.fail(StockInActivity.this, message, status);
+            }
+        });
+    }
+
     private void bindProduct(long id, String name, String barcode, String category, int stock, int reorder) {
         productId = id;
         currentStock = stock;
         reorderLevel = reorder;
         quantity = 1;
         txtProductName.setText(name);
-        txtProductInfo.setText(barcode + (category == null ? "" : " · " + category));
+        txtProductInfo.setText(category == null
+                ? barcode
+                : getString(R.string.product_info_with_category, barcode, category));
         txtProductLetter.setText(name == null || name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT));
-        txtReorderLevel.setText(String.valueOf(reorder));
+        txtReorderLevel.setText(String.format(Locale.US, "%d", reorder));
         txtLowBadge.setVisibility(stock <= reorder ? View.VISIBLE : View.GONE);
         updateNumbers();
     }
 
     private void showProductPicker() {
-        repo.listProducts(null, null, new ApiCallback<List<Models.Product>>() {
+        repo.listProducts(null, null, new ApiCallback<>() {
             @Override
             public void onSuccess(List<Models.Product> all) {
                 if (isFinishing()) return;
-                openPickerDialog(all == null ? new ArrayList<Models.Product>() : all);
+                openPickerDialog(Objects.requireNonNullElseGet(all, ArrayList::new));
             }
 
             @Override
@@ -184,7 +223,7 @@ public class StockInActivity extends AppCompatActivity {
 
         final List<Models.Product> shown = new ArrayList<>();
         final ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_list_item_1, new ArrayList<String>());
+                this, android.R.layout.simple_list_item_1, new ArrayList<>());
         listView.setAdapter(adapter);
 
         final Runnable refill = () -> {
@@ -243,7 +282,7 @@ public class StockInActivity extends AppCompatActivity {
         final String reasonUsed = reason;
         btnSave.setEnabled(false);
 
-        ApiCallback<Integer> cb = new ApiCallback<Integer>() {
+        ApiCallback<Integer> cb = new ApiCallback<>() {
             @Override
             public void onSuccess(Integer newStock) {
                 btnSave.setEnabled(true);
@@ -280,19 +319,19 @@ public class StockInActivity extends AppCompatActivity {
         if (adjustmentMode) {
             if (quantity > currentStock) quantity = Math.max(1, currentStock);
             newStock = Math.max(0, currentStock - quantity);
-            txtQtyLabel.setText("Quantity to deduct");
-            if (txtReferenceLabel != null) txtReferenceLabel.setText("Notes / Reason details (optional)");
-            if (inputReference != null) inputReference.setHint("e.g. Damaged in transit, expired batch");
-            btnSave.setText("Save Adjustment");
+            txtQtyLabel.setText(R.string.qty_to_deduct);
+            if (txtReferenceLabel != null) txtReferenceLabel.setText(R.string.notes_reason_optional);
+            if (inputReference != null) inputReference.setHint(R.string.hint_adjustment_notes);
+            btnSave.setText(R.string.save_adjustment);
         } else {
             newStock = currentStock + quantity;
-            txtQtyLabel.setText("Quantity received");
-            if (txtReferenceLabel != null) txtReferenceLabel.setText("Delivery reference (optional)");
-            if (inputReference != null) inputReference.setHint("e.g. DR-10294");
-            btnSave.setText("Save stock-in");
+            txtQtyLabel.setText(R.string.qty_received);
+            if (txtReferenceLabel != null) txtReferenceLabel.setText(R.string.delivery_ref_optional);
+            if (inputReference != null) inputReference.setHint(R.string.hint_delivery_ref);
+            btnSave.setText(R.string.save_stock_in);
         }
-        txtQty.setText(String.valueOf(quantity));
-        txtCurrentStock.setText(String.valueOf(currentStock));
-        txtNewStock.setText(String.valueOf(newStock));
+        txtQty.setText(String.format(Locale.US, "%d", quantity));
+        txtCurrentStock.setText(String.format(Locale.US, "%d", currentStock));
+        txtNewStock.setText(String.format(Locale.US, "%d", newStock));
     }
 }
