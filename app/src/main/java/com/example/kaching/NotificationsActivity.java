@@ -82,7 +82,7 @@ public class NotificationsActivity extends AppCompatActivity {
 
                 LayoutInflater inflater = LayoutInflater.from(NotificationsActivity.this);
                 for (Models.NotificationItem item : list) {
-                    View row = inflater.inflate(R.layout.item_notification, notificationsList, false);
+                    View row = inflater.inflate(R.layout.item_notifications, notificationsList, false);
 
                     TextView txtBadge = row.findViewById(R.id.txtBadge);
                     TextView txtTitle = row.findViewById(R.id.txtTitle);
