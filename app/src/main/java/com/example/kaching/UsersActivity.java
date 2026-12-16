@@ -24,6 +24,9 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.stream.IntStream;
 
 /**
  * this is UserActivty.java, User accounts (Admin). Allows Admin to manage user roles (Admin vs Employee)
@@ -49,7 +52,6 @@ public class UsersActivity extends AppCompatActivity {
         layoutUsersList = findViewById(R.id.layoutUsersList);
         txtSubtitle = findViewById(R.id.txtSubtitle);
 
-        // Populate mock users list
         repo = KaChingRepository.get(this);
 
         // EVENT: green + button -> create a new account
@@ -71,7 +73,7 @@ public class UsersActivity extends AppCompatActivity {
 
     /** All accounts come from the profiles table (Admin can read everyone). */
     private void loadUsers() {
-        repo.listUsers(new ApiCallback<List<Models.Profile>>() {
+        repo.listUsers(new ApiCallback<>() {
             @Override
             public void onSuccess(List<Models.Profile> list) {
                 if (isFinishing()) return;
@@ -79,7 +81,7 @@ public class UsersActivity extends AppCompatActivity {
                 if (list != null) {
                     for (Models.Profile p : list) {
                         String name = (p.fullName == null || p.fullName.trim().isEmpty()) ? p.email : p.fullName;
-                        allUsers.add(new UserAccount(p.id, name, p.email == null ? "" : p.email,
+                        allUsers.add(new UserAccount(p.id, name, Objects.requireNonNullElse(p.email, ""),
                                 p.initials(), p.isAdmin() ? "Admin" : "Employee", p.isActive));
                     }
                 }
@@ -95,37 +97,38 @@ public class UsersActivity extends AppCompatActivity {
 
     private void setupFilterChips() {
         TextView[] chips = {findViewById(R.id.chip0), findViewById(R.id.chip1), findViewById(R.id.chip2), findViewById(R.id.chip3)};
-        for (int i = 0; i < chips.length; i++) {
-            final int index = i;
-            chips[i].setOnClickListener(v -> {
-                UiHelper.selectChip(chips, index);
-                currentFilter = chips[index].getText().toString();
-                filterAndRenderUsers();
-            });
-        }
+        IntStream.range(0, chips.length).forEach(index -> chips[index].setOnClickListener(v -> {
+            UiHelper.selectChip(chips, index);
+            currentFilter = chips[index].getText().toString();
+            filterAndRenderUsers();
+        }));
     }
 
     private void filterAndRenderUsers() {
         displayedUsers.clear();
         int totalCount = allUsers.size();
-        int deactivatedCount = 0;
+        int deactivatedCount = (int) allUsers.stream().filter(u -> !u.isActive()).count();
 
         for (UserAccount user : allUsers) {
-            if (!user.isActive()) deactivatedCount++;
 
-            if ("All".equalsIgnoreCase(currentFilter)) {
-                displayedUsers.add(user);
-            } else if ("Admins".equalsIgnoreCase(currentFilter) && "Admin".equalsIgnoreCase(user.getRole())) {
-                displayedUsers.add(user);
-            } else if ("Employees".equalsIgnoreCase(currentFilter) && "Employee".equalsIgnoreCase(user.getRole())) {
-                displayedUsers.add(user);
-            } else if ("Deactivated".equalsIgnoreCase(currentFilter) && !user.isActive()) {
-                displayedUsers.add(user);
+            switch (currentFilter.toLowerCase(Locale.ROOT)) {
+                case "all":
+                    displayedUsers.add(user);
+                    break;
+                case "admins":
+                    if ("Admin".equalsIgnoreCase(user.getRole())) displayedUsers.add(user);
+                    break;
+                case "employees":
+                    if ("Employee".equalsIgnoreCase(user.getRole())) displayedUsers.add(user);
+                    break;
+                case "deactivated":
+                    if (!user.isActive()) displayedUsers.add(user);
+                    break;
             }
         }
 
         if (txtSubtitle != null) {
-            txtSubtitle.setText(totalCount + " accounts · " + deactivatedCount + " deactivated");
+            txtSubtitle.setText(getString(R.string.accounts_summary, totalCount, deactivatedCount));
         }
 
         renderUserList();
@@ -157,31 +160,40 @@ public class UsersActivity extends AppCompatActivity {
 
             row.setAlpha(user.isActive() ? 1f : 0.6f);
 
+            boolean self = isSelf(user);
             switchStatus.setOnCheckedChangeListener(null);
             switchStatus.setChecked(user.isActive());
-            switchStatus.setOnCheckedChangeListener((buttonView, isChecked) ->
-                    repo.setUserActive(user.getId(), isChecked, new ApiCallback<Models.Profile>() {
-                        @Override
-                        public void onSuccess(Models.Profile p) {
-                            user.setActive(isChecked);
-                            Toast.makeText(UsersActivity.this,
-                                    user.getName() + (isChecked ? " activated" : " deactivated"),
-                                    Toast.LENGTH_SHORT).show();
-                            filterAndRenderUsers();
-                        }
+            switchStatus.setEnabled(!self);
+            if (!self) {
+                switchStatus.setOnCheckedChangeListener((buttonView, isChecked) ->
+                        repo.setUserActive(user.getId(), isChecked, new ApiCallback<>() {
+                            @Override
+                            public void onSuccess(Models.Profile p) {
+                                user.setActive(isChecked);
+                                Toast.makeText(UsersActivity.this,
+                                        user.getName() + (isChecked ? " activated" : " deactivated"),
+                                        Toast.LENGTH_SHORT).show();
+                                filterAndRenderUsers();
+                            }
 
-                        @Override
-                        public void onError(String message, int status) {
-                            ApiUi.fail(UsersActivity.this, message, status);
-                            loadUsers(); // put the switch back to what the database says
-                        }
-                    }));
+                            @Override
+                            public void onError(String message, int status) {
+                                ApiUi.fail(UsersActivity.this, message, status);
+                                loadUsers(); // put the switch back to what the database says
+                            }
+                        }));
+            }
 
             // Tapping row opens bottom sheet to manage role and status
             row.setOnClickListener(v -> showManageUserBottomSheet(user));
 
             layoutUsersList.addView(row);
         }
+    }
+
+    private boolean isSelf(UserAccount user) {
+        String currentId = repo.session().getUserId();
+        return Objects.equals(currentId, user.getId());
     }
 
     private void styleRoleBadge(TextView badge, String role, TextView initialsView) {
@@ -206,7 +218,8 @@ public class UsersActivity extends AppCompatActivity {
      */
     private void showManageUserBottomSheet(UserAccount user) {
         BottomSheetDialog dialog = new BottomSheetDialog(this);
-        View sheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_manage_user, null);
+        View sheetView = getLayoutInflater().inflate(
+                R.layout.bottom_sheet_manage_user, findViewById(android.R.id.content), false);
         dialog.setContentView(sheetView);
 
         TextView txtSheetName = sheetView.findViewById(R.id.txtSheetUserName);
@@ -233,7 +246,14 @@ public class UsersActivity extends AppCompatActivity {
             UiHelper.selectTab(roleChips, 0);
         }
 
+        final boolean self = isSelf(user);
+
+        chipEmployee.setEnabled(!self);
         chipEmployee.setOnClickListener(v -> {
+            if (self) {
+                Toast.makeText(this, "You cannot change your own role", Toast.LENGTH_SHORT).show();
+                return;
+            }
             UiHelper.selectTab(roleChips, 0);
             selectedRole[0] = "Employee";
         });
@@ -245,22 +265,31 @@ public class UsersActivity extends AppCompatActivity {
 
         if (switchSheetStatus != null) {
             switchSheetStatus.setChecked(user.isActive());
+            switchSheetStatus.setEnabled(!self);
+            if (self && txtStatusHint != null) {
+                txtStatusHint.setText(R.string.cannot_modify_own_account);
+            }
             switchSheetStatus.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (txtStatusHint != null) {
+                if (txtStatusHint != null && !self) {
                     txtStatusHint.setText(isChecked ? "Active account can log in" : "Deactivated account cannot log in");
                 }
             });
         }
 
         if (btnSaveUser != null) {
+            btnSaveUser.setEnabled(!self);
             btnSaveUser.setOnClickListener(v -> {
                 final boolean activeState = switchSheetStatus != null && switchSheetStatus.isChecked();
                 final String newRole = "Admin".equalsIgnoreCase(selectedRole[0]) ? "admin" : "employee";
+                if (self && (!activeState || !"admin".equals(newRole))) {
+                    Toast.makeText(this, R.string.cannot_modify_own_account, Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 btnSaveUser.setEnabled(false);
-                repo.setUserRole(user.getId(), newRole, new ApiCallback<Models.Profile>() {
+                repo.setUserRole(user.getId(), newRole, new ApiCallback<>() {
                     @Override
                     public void onSuccess(Models.Profile p1) {
-                        repo.setUserActive(user.getId(), activeState, new ApiCallback<Models.Profile>() {
+                        repo.setUserActive(user.getId(), activeState, new ApiCallback<>() {
                             @Override
                             public void onSuccess(Models.Profile p2) {
                                 Toast.makeText(UsersActivity.this, "Updated " + user.getName()
@@ -320,10 +349,10 @@ public class UsersActivity extends AppCompatActivity {
         roleGroup.setOrientation(RadioGroup.HORIZONTAL);
         roleGroup.setPadding(0, Math.round(12 * d), 0, 0);
         final RadioButton rbEmployee = new RadioButton(this);
-        rbEmployee.setText("Employee");
+        rbEmployee.setText(R.string.role_employee);
         rbEmployee.setId(View.generateViewId());
         final RadioButton rbAdmin = new RadioButton(this);
-        rbAdmin.setText("Admin");
+        rbAdmin.setText(R.string.role_admin);
         rbAdmin.setId(View.generateViewId());
         roleGroup.addView(rbEmployee);
         roleGroup.addView(rbAdmin);
@@ -359,7 +388,7 @@ public class UsersActivity extends AppCompatActivity {
                 }
 
                 btnCreate.setEnabled(false);
-                repo.createAccount(name, email, password, role, new ApiCallback<Boolean>() {
+                repo.createAccount(name, email, password, role, new ApiCallback<>() {
                     @Override
                     public void onSuccess(Boolean canLoginNow) {
                         Toast.makeText(UsersActivity.this, "Account created for " + name

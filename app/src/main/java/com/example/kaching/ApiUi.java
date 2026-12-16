@@ -12,6 +12,7 @@ public final class ApiUi {
     public static void fail(Activity activity, String message, int status) {
         if (activity == null || activity.isFinishing()) return;
         if (status == 401) {
+            KaChingRepository.get(activity).logout();
             Session.logout(activity);
             Intent intent = new Intent(activity, LoginActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
