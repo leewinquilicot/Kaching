@@ -20,9 +20,6 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.QueryMap;
 
-/**
- * Retrofit description of the Supabase REST API.
- */
 public interface SupabaseApi {
 
     // ================================================================== AUTH
@@ -93,7 +90,6 @@ public interface SupabaseApi {
     @GET("rest/v1/transactions")
     Call<List<Models.Transaction>> getTransactions(@QueryMap Map<String, String> query);
 
-    // NEW: CSV / JSON sales export RPC
     @POST("rest/v1/rpc/export_my_sales")
     Call<List<Models.Transaction>> exportMySales(@Body JsonObject body);
 
@@ -106,6 +102,10 @@ public interface SupabaseApi {
 
     @GET("rest/v1/inventory_logs")
     Call<List<Models.InventoryLog>> getInventoryLogs(@QueryMap Map<String, String> query);
+
+    // ========================================================= NOTIFICATIONS
+    @POST("rest/v1/rpc/get_notifications")
+    Call<List<Models.NotificationItem>> getNotifications(@Body JsonObject emptyBody);
 
     // =============================================================== REPORTS
     @POST("rest/v1/rpc/sales_report")

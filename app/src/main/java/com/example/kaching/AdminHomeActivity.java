@@ -5,7 +5,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -15,10 +14,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
-/** this is AdminHomeActivity.java, Admin home (store overview): sales today, low-stock warning, sales by hour, best sellers. All from Supabase. */
 public class AdminHomeActivity extends AppCompatActivity {
 
-    // The 9 bars of "Sales by hour": each covers 2 hours starting at 6 AM
     private static final List<String> HOUR_LABELS =
             Arrays.asList("6a", "8a", "10a", "12p", "2p", "4p", "6p", "8p", "10p");
 
@@ -29,37 +26,32 @@ public class AdminHomeActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_admin_home);
-        UiHelper.fitSystemBars(this); // keep content below the status bar
-        NavHelper.setup(this); // bottom menu
+        UiHelper.fitSystemBars(this);
+        NavHelper.setup(this);
         repo = KaChingRepository.get(this);
 
         TextView txtSubtitle = findViewById(R.id.txtSubtitle);
         txtSubtitle.setText("Admin · " + Fmt.today().format(DateTimeFormatter.ofPattern("EEEE, MMM d", Locale.US)));
 
-        // EVENT: red "N items are at or below reorder level" bar
         findViewById(R.id.btnLowStockAlert).setOnClickListener(v ->
                 startActivity(new Intent(this, InventoryActivity.class)));
 
-        // EVENT: "Reports" link on the Best sellers card
         findViewById(R.id.btnOpenReports).setOnClickListener(v ->
                 startActivity(new Intent(this, ReportsActivity.class)));
 
-        // EVENT: the two tiles at the bottom
         findViewById(R.id.tileNewSale).setOnClickListener(v ->
                 startActivity(new Intent(this, CheckoutActivity.class)));
         findViewById(R.id.tileAddProduct).setOnClickListener(v ->
                 startActivity(new Intent(this, AddProductActivity.class)));
 
-        // EVENT: icons in the green bar
         findViewById(R.id.btnProfile).setOnClickListener(v ->
                 startActivity(new Intent(this, ProfileActivity.class)));
+
+        // Bell button opens the notifications list
         findViewById(R.id.btnNotifications).setOnClickListener(v ->
-                Toast.makeText(this, lowCount == 0 ? "No low-stock items"
-                                : lowCount + (lowCount == 1 ? " item is" : " items are") + " low on stock",
-                        Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, NotificationsActivity.class)));
     }
 
-    /** Reload every time we come back (e.g. after adding a product or restocking). */
     @Override
     protected void onResume() {
         super.onResume();
@@ -77,7 +69,6 @@ public class AdminHomeActivity extends AppCompatActivity {
                 ((TextView) findViewById(R.id.txtAvg)).setText("Avg " + Fmt.peso(r.avgSale) + " each");
                 ChartHelper.changeText((TextView) findViewById(R.id.txtChange), r.changePct, "yesterday");
 
-                // Sales by hour -> 9 buckets of 2 hours
                 double[] buckets = new double[9];
                 for (Models.HourPoint h : r.hourly) {
                     buckets[Math.min(8, Math.max(0, (h.hour - 6) / 2))] += h.total;
@@ -88,7 +79,6 @@ public class AdminHomeActivity extends AppCompatActivity {
                 ChartHelper.clear(hourCard);
                 ChartHelper.bars(hourCard, HOUR_LABELS, values, 96);
 
-                // Best sellers (top 3)
                 LinearLayout bestCard = ChartHelper.cardOf(findViewById(R.id.bestHeading));
                 ChartHelper.clear(bestCard);
                 if (r.bestSellers == null || r.bestSellers.isEmpty()) {

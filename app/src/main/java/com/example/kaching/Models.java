@@ -156,7 +156,7 @@ public final class Models {
         @SerializedName("price")         public double price;
         @SerializedName("stock_qty")     public int stockQty;
         @SerializedName("reorder_level") public int reorderLevel;
-        @SerializedName("image_url")     public String imageUrl;   // NEW
+        @SerializedName("image_url")     public String imageUrl;
 
         public String letter() { return name == null || name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT); }
     }
@@ -169,6 +169,17 @@ public final class Models {
         @SerializedName("reason")       public String reason;
         @SerializedName("note")         public String note;
         @SerializedName("user_name")    public String userName;
+        @SerializedName("created_at")   public String createdAt;
+    }
+
+    // ------------------------------------------------------------ NOTIFICATIONS
+    public static class NotificationItem {
+        @SerializedName("id")           public String id;
+        @SerializedName("type")         public String type;       // low_stock | out_of_stock | voided_sale | inventory
+        @SerializedName("title")        public String title;
+        @SerializedName("message")      public String message;
+        @SerializedName("severity")     public String severity;   // high | medium | low
+        @SerializedName("reference_id") public Long referenceId;
         @SerializedName("created_at")   public String createdAt;
     }
 

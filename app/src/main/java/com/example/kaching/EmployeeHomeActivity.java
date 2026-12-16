@@ -10,7 +10,6 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.appcompat.app.AppCompatActivity;
@@ -96,11 +95,9 @@ public class EmployeeHomeActivity extends AppCompatActivity {
         findViewById(R.id.btnSeeAllLow).setOnClickListener(v ->
                 startActivity(new Intent(this, InventoryActivity.class)));
 
+        // Bell button opens the notifications list
         findViewById(R.id.btnNotifications).setOnClickListener(v ->
-                Toast.makeText(this, lowCount == 0 ? "No low-stock items"
-                                : lowCount + (lowCount == 1 ? " item is" : " items are")
-                                  + " low on stock",
-                        Toast.LENGTH_SHORT).show());
+                startActivity(new Intent(this, NotificationsActivity.class)));
     }
 
     @Override

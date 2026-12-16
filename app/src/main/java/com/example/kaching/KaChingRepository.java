@@ -450,6 +450,11 @@ public class KaChingRepository {
         ApiClient.run(api.getInventoryLogs(q("select", "*", "order", "created_at.desc", "limit", String.valueOf(limit))), cb);
     }
 
+    // ===================================================================== NOTIFICATIONS
+    public void listNotifications(ApiCallback<List<Models.NotificationItem>> cb) {
+        ApiClient.run(api.getNotifications(new JsonObject()), cb);
+    }
+
     // ===================================================================== REPORTS
     public void salesReport(String period, ApiCallback<Models.SalesReport> cb) {
         JsonObject b = new JsonObject();

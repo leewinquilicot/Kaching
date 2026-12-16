@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    KaChing AndroidManifest.xml
-    Every screen (Activity) must be listed here or the app crashes when you open it.
-    SplashActivity has the LAUNCHER intent-filter, so it opens first.
--->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Needed for Supabase (internet) and the barcode/camera features -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
@@ -19,7 +13,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.KaChing">
 
-        <!-- First screen when the app opens -->
         <activity
             android:name=".SplashActivity"
             android:exported="true"
@@ -30,8 +23,6 @@
             </intent-filter>
         </activity>
 
-        <!-- adjustResize: the screen shrinks when the keyboard opens, so the
-             Log in button stays visible -->
         <activity
             android:name=".LoginActivity"
             android:screenOrientation="portrait"
@@ -40,6 +31,7 @@
         <!-- Home screens -->
         <activity android:name=".EmployeeHomeActivity" android:screenOrientation="portrait" />
         <activity android:name=".AdminHomeActivity" android:screenOrientation="portrait" />
+        <activity android:name=".NotificationsActivity" android:screenOrientation="portrait" />
 
         <!-- Sale flow -->
         <activity
@@ -70,7 +62,6 @@
         <activity android:name=".UsersActivity" android:screenOrientation="portrait" />
         <activity android:name=".ProfileActivity" android:screenOrientation="portrait" />
 
-        <!-- FileProvider: lets the camera capture a product photo into a private temp file -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -82,5 +73,4 @@
         </provider>
 
     </application>
-
 </manifest>
